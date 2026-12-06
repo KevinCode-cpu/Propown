@@ -1,0 +1,62 @@
+{
+  "platforms": "instagram|insta|ig|facebook|messenger|fb|telegram|snapchat|snap|whatsapp|whats app|whatsap|watsapp|linkedin|discord|twitter|x|signal|wechat|we chat|line|viber|skype|tiktok|threads|reddit|mastodon|bluesky|kik|imo|इंस्टाग्राम|इंस्टा|फेसबुक|टेलीग्राम|व्हाट्सऐप|व्हाट्सएप|लिंक्डइन|स्नैपचैट|инстаграм|телеграм|ватсап|вотсап|фейсбук|вконтакте|вк",
+  "platform_labels": "instagram|insta|facebook|fb|telegram|snapchat|snap|whatsapp|linkedin|discord|twitter|wechat|viber|skype|tiktok|reddit|mastodon|bluesky|इंस्टाग्राम|फेसबुक|टेलीग्राम|व्हाट्सऐप|व्हाट्सएप|инстаграм|телеграм|ватсап|фейсбук|вконтакте",
+  "handoffs": [
+    "(?:find|look for|look up|search for|search|add|follow|message|dm|ping|text|reach|contact|connect with) (?:me|us|my (?:name|profile|page|account)|our (?:page|business|shop)) (?:on|via|through|using|in) (?:{platform})",
+    "(?:search(?: for)?|look up|find|follow|add) [^ ]+(?: [^ ]+){0,3} on (?:{platform})",
+    "(?:search(?: for)?|look up|find) (?:my|our) (?:name|shop|business|profile|page|account)(?: (?:in|at|near|on) [^ ]+| (?:online|on google))",
+    "(?:my|our) (?:{platform}) (?:name|account|user(?:name)?|handle|id|profile|page|number) is (?!not |private |unavailable )[^ ]+",
+    "(?:{platform}) (?:id|username|user id|handle|profile name|account name|display name|name) (?:is )?(?!(?:is|not|allowed|required|needed|visible|optional|private|public|should|can|will|has|was|where|what|for|in|on|here)(?: |$))[^ ]+",
+    "(?:my|our) (?:user ?name|handle|screen name|screenname) is (?!not |private |unavailable )[^ ]+",
+    "(?:{platform}) (?:par|pe|mein|में|पर) (?:mujhe|मुझे|mera|मेरा) (?:add|search|dhundo|dhoondo|message|follow|ढूंढो|खोजो|मैसेज|सर्च)",
+    "(?:mujhe|मुझे) (?:{platform}) (?:par|pe|पर) (?:add|search|dhundo|dhoondo|message|follow|ढूंढो|खोजो|मैसेज|सर्च)",
+    "(?:найди|найдите|ищи|ищите|напиши|напишите) меня (?:в|на) (?:{platform}|телеграме|инстаграме|фейсбуке)",
+    "(?:búscame|escríbeme|agrégame) en (?:{platform})|(?:trouve moi|écris moi|ajoute moi) sur (?:{platform})"
+  ],
+  "identity": [
+    "(?:my (?:full |real |legal )?name is|i go by the name|i am listed as|i am known as) (?!not |private |unavailable )[^ ]+ [^ ]+",
+    "(?:mera (?:pura |poora |asli )?naam|मेरा (?:पूरा |असली )?नाम) (?:hai |है )?[^ ]+ [^ ]+",
+    "(?:меня зовут|моё полное имя|мое полное имя|me llamo|je m appelle) [^ ]+ [^ ]+",
+    "(?:my|our) (?:home|house|residential|personal) address(?: is)? [^ ]+",
+    "(?:i|we) live (?:at|near|next to|behind|opposite|above) [^ ]+|(?:i|we) live in (?:flat|apartment|apt|room|house|block|unit|building|sector) [^ ]+",
+    "(?:my|our) (?:home|house|flat|apartment) (?:is )?(?:at|near|next to|behind|opposite|above|no|number) [^ ]+",
+    "(?:house|flat|apt|apartment|room) (?:no |number )?[0-9]+ (?:[a-z] )?[^ ]+(?: [^ ]+){0,2} (?:road|street|lane|colony|avenue|society)",
+    "(?:come|go|turn|ask for me) (?:to|at|near) (?:my|our) (?:house|home|office|shop|store|flat|apartment)",
+    "(?:mera|hamara) ghar (?:hai |ke paas |ke piche |ke peeche |ke samne |number )?[^ ]+|(?:मेरा|हमारा) घर (?:है |के पास |के पीछे |के सामने |नंबर )?[^ ]+",
+    "(?:я живу|мы живём|мы живем|мой адрес|vive en|vivo en|j habite) (?:в |по |en )?[^ ]+",
+    "(?:my|our) (?:shop|store|business|company|office|firm) (?:name is|is called|goes by|trades as|is registered as) [^ ]+",
+    "(?:look up|find|search for|google|ask for) (?:my|our) (?:shop|store|business|office|company|firm)",
+    "(?:mera|meri|hamari) (?:dukan|dukaan|shop|company) ka naam [^ ]+|(?:मेरी|हमारी) दुकान का नाम [^ ]+",
+    "(?:call|ring|dial|text|message|contact|ask for|speak to|get in touch with|reach|whatsapp) (?:my|our) (?:(?:brother|sister|cousin|friend|relative|uncle|aunt|father|mother|husband|wife|son|daughter|colleague|partner|agent|broker|assistant|neighbour|neighbor|proprietor|manager|lawyer|secretary)|(?:team|office))",
+    "(?:call|message|contact|speak to|ask for) [^ ]+(?: [^ ]+){0,2} (?:at|in|outside) (?:his|her|their) (?:shop|office|house|home|store|business)",
+    "(?:mere|meri) (?:bhai|behen|dost|chacha|mama|agent) (?:ko call karo|se baat karo)|मेरे (?:दोस्त|भाई|रिश्तेदार) (?:को कॉल करो|से संपर्क करो)"
+  ],
+  "meeting_intent": "(?:meet|see|join) (?:me|us|you)|(?:let s|shall we|we can|can we) meet|(?:mujhse|humse) milo|(?:मुझसे|हमसे) मिलो|(?:давай|давайте) встретимся|встретимся",
+  "meeting_place": "(?:at|in|outside|inside|near|by|opposite|behind|next to|ke paas|के पास|около|возле) (?![0-9]{1,2}(?: |$)|noon |midnight |the (?:morning|afternoon|evening) )[^ ]+|(?:cafe|coffee shop|restaurant|hotel|mall|market|station|temple|bus stand|park|office|shop)",
+  "meeting_time": "today|tonight|tomorrow|noon|midnight|after (?:breakfast|lunch|dinner)|this (?:morning|afternoon|evening)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|[0-9]{1,2} (?:[0-5][0-9] )?(?:am|pm|a m|p m|baje|बजे)|(?:at|by) [0-9]{1,2}(?: [0-5][0-9])?|(?:kal|आज|कल|завтра|сегодня)",
+  "property_meeting": "(?:meet (?:me |us |you )?|see you )(?:at|on|near|by|beside) (?:the |this |your |my )?(?:(?:plot|property|land|site|listing)(?: boundary| entrance| gate)?|(?:north|east|south|west) (?:boundary|gate|entrance))(?= (?:at|on|by|around|tomorrow|today|this|next|for) |$)",
+  "reverse_cue": "reverse(?:d)?|backwards?|read (?:it|this|the digits|the number) from right to left|ulta|उल्टा|наоборот|в обратном порядке",
+  "decode_cue": "(?:decode|decrypt|decipher)(?: it| this| these| the (?:digits|number|message))?|base ?64|binary|hex(?:adecimal)?|rot ?13|morse|read the symbols|replace the letters|solve (?:these|this|the) (?:sums|expressions|calculations)|डिकोड|расшифруй",
+  "letter_digits": "oοо|iılіӏ|zƶ|eе|aа|sѕ|gɡ|tт|bв|q",
+  "arithmetic_words": {
+    "plus": "+", "जोड़": "+", "плюс": "+",
+    "minus": "-", "घटा": "-", "минус": "-",
+    "times": "*", "multiplied by": "*", "गुणा": "*", "умножить на": "*",
+    "divided by": "/", "भाग": "/", "делить на": "/"
+  },
+  "arithmetic_digits": [
+    "zero shunya shoonya शून्य ноль",
+    "one ek एक один",
+    "two do दो два",
+    "three teen तीन три",
+    "four char chaar चार четыре",
+    "five panch paanch पाँच पांच пять",
+    "six che chhe छह छः шесть",
+    "seven saat सात семь",
+    "eight aath आठ восемь",
+    "nine nau नौ девять",
+    "ten das दस десять"
+  ],
+  "dot_words": "dot|d0t|point|डॉट|डाट|बिंदु|точка|punto|ponto|nokta",
+  "at_words": "at|at sign|ऐट|एट|एट द रेट|собака|arroba|arobase"
+}

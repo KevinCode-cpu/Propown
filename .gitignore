@@ -1,0 +1,10 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+/backend/.local-tools/
+firebase-debug.log
+firebase-admin.json
+*firebase-adminsdk-*.json
