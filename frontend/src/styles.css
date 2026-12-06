@@ -676,36 +676,77 @@
   color: var(--primary);
 }
 .site-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  padding: 32px 0 20px;
+  background: oklch(0.27 0.045 157);
+  color: var(--primary-foreground);
+  padding: 52px 0 24px;
 }
 .footer-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 30px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1.25fr;
+  gap: clamp(20px, 4vw, 52px);
 }
-.footer-top p {
-  font-size: 11px;
-  color: var(--muted-foreground);
-  max-width: 330px;
-  line-height: 1.8;
-  margin-top: 12px;
+.site-footer .brand {
+  color: inherit;
+}
+.site-footer .brand-icon,
+.site-footer .brand-dot {
+  color: oklch(0.83 0.085 150);
+}
+.footer-brand p {
+  color: oklch(0.84 0.024 155);
+  max-width: 32ch;
+  line-height: 1.65;
+  margin-top: 14px;
+}
+.footer-top h2 {
+  margin: 0 0 5px;
+  color: inherit;
+  font: 650 14px var(--font-sans);
 }
 .footer-links {
-  display: flex;
-  gap: 25px;
-  align-items: start;
-  font-size: 11px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+  color: oklch(0.88 0.023 151);
+}
+.footer-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.footer-email svg {
+  flex: none;
+  color: oklch(0.83 0.085 150);
 }
 .footer-bottom {
-  margin-top: 25px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-  font-size: 10px;
+  margin-top: 40px;
+  padding-top: 21px;
+  border-top: 1px solid oklch(0.88 0.023 151 / 0.28);
+  font-size: 12px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  color: var(--muted-foreground);
+  gap: 9px 20px;
+  color: oklch(0.84 0.024 155);
+}
+.footer-legal {
+  display: flex;
+  gap: 18px;
+}
+.footer-links a:hover,
+.footer-legal a:hover,
+.footer-email:hover {
+  color: var(--primary-foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-footer a:focus-visible {
+  outline: 2px solid var(--primary-foreground);
+  outline-offset: 4px;
 }
 .discovery-layout {
   display: grid;
@@ -1551,17 +1592,16 @@
   }
   .buyer-guidance-grid { grid-template-columns: 1fr; gap: 20px; }
   .footer-top {
-    flex-direction: column;
-    gap: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 18px;
   }
-  .footer-links {
-    gap: 18px;
-    flex-wrap: wrap;
+  .footer-brand,
+  .footer-contact {
+    grid-column: 1 / -1;
   }
   .footer-bottom {
     flex-direction: column;
     gap: 10px;
-    font-size: 9px;
   }
   .page-main {
     padding: 28px 0 40px;
@@ -1758,8 +1798,7 @@
   inset-inline: 0;
   background: var(--primary);
 }
-.top-nav a:hover,
-.footer-links a:hover {
+.top-nav a:hover {
   color: var(--primary);
 }
 .property-media > a {

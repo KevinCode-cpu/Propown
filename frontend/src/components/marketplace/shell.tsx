@@ -16,6 +16,7 @@ import {
   Settings2,
   Inbox,
   HelpCircle,
+  Mail,
   Plus,
   Search,
   Sprout,
@@ -30,6 +31,7 @@ import { toast, Toaster } from "sonner";
 import { signOutAccount, useAccount, usePhoneUser } from "@/services/accounts";
 import { useChatUnread } from "@/services/chat";
 import { useUnreadInterest } from "@/services/interest";
+import { supportEmail, supportEmailHref } from "@/lib/support";
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Propown home">
@@ -399,24 +401,40 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="container">
           <div className="footer-top">
-            <div>
+            <div className="footer-brand">
               <Brand />
               <p>
-                Find land. Connect directly. Own more.
-                <br />A simpler way to buy and sell land in India.
+                A marketplace for finding land and connecting directly with buyers and sellers in
+                India.
               </p>
             </div>
-            <div className="footer-links">
-              <Link to="/how-it-works">How It Works</Link>
-              <Link to="/commission">Fair Commission</Link>
-              <Link to="/help">Help & Support</Link>
-              <Link to="/privacy">Privacy</Link>
-              <Link to="/terms">Terms</Link>
+            <nav className="footer-links" aria-label="Marketplace">
+              <h2>Marketplace</h2>
+              <Link to="/buy">Browse land</Link>
+              <Link to="/sell">List your land</Link>
+              <Link to="/how-it-works">How it works</Link>
+            </nav>
+            <nav className="footer-links" aria-label="Resources">
+              <h2>Resources</h2>
+              <Link to="/commission">Commission and refunds</Link>
+              <Link to="/safety">Safety guidelines</Link>
+              <Link to="/help">Help &amp; Support</Link>
+            </nav>
+            <div className="footer-contact">
+              <h2>Contact</h2>
+              <a className="footer-email" href={supportEmailHref}>
+                <Mail size={16} aria-hidden="true" />
+                <span>{supportEmail}</span>
+              </a>
             </div>
           </div>
           <div className="footer-bottom">
             <span>© 2026 Propown. All rights reserved.</span>
             <span>Property ownership is self-declared. Always verify independently.</span>
+            <nav className="footer-legal" aria-label="Legal">
+              <Link to="/privacy">Privacy</Link>
+              <Link to="/terms">Terms</Link>
+            </nav>
           </div>
         </div>
       </footer>

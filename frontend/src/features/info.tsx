@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, Mail, ShieldCheck, Wallet } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SafetyNotice, act } from "@/components/marketplace/shared";
 import { commission, currency, units } from "@/services/rules";
 import { supportService, useMarketplace } from "@/services/store";
 import { isDemoMode } from "@/services/mode";
+import { supportEmail, supportEmailHref } from "@/lib/support";
 export function CommissionPage() {
   const [area, setArea] = useState(20);
   const [price, setPrice] = useState(100000);
@@ -225,7 +226,7 @@ export function HelpPage() {
             ],
             [
               "When do contacts unlock?",
-              "After both parties confirm the same deal and pay their commission.",
+              "After both parties confirm the same deal and both commission payments are verified.",
             ],
             [
               "What if only I request a refund?",
@@ -233,7 +234,7 @@ export function HelpPage() {
             ],
             [
               "Can I report an unavailable property?",
-              "Yes. Select the appropriate issue and provide the property reference in your ticket.",
+              "Yes. Use the report option on the listing or include the listing reference in your email to support.",
             ],
           ].map(([q, a]) => (
             <details key={q}>
@@ -243,61 +244,74 @@ export function HelpPage() {
           ))}
           <p>Policies are provisional and require legal review before launch.</p>
         </div>
-        {isDemoMode && (
-          <form
-            className="panel"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!s.session) {
-                return;
-              }
-              const submitted = act(
-                () => supportService.submit(`${type}: ${reason}`),
-                "Demonstration support ticket submitted",
-              );
-              if (submitted) setReason("");
-            }}
-          >
-            <h3>Submit a support ticket</h3>
-            <label htmlFor="support-type">Issue</label>
-            <select id="support-type" value={type} onChange={(e) => setType(e.target.value)}>
-              {[
-                "Listing assistance",
-                "Payment assistance",
-                "Refund assistance",
-                "Fraudulent listing",
-                "Unavailable property",
-                "Contact-sharing violation",
-                "Dispute",
-              ].map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-            <label htmlFor="support-reason" className="mt-5">
-              Details and property/deal reference
-            </label>
-            <textarea
-              id="support-reason"
-              required
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-            {s.session ? (
-              <Button type="submit" className="mt-5">
-                Submit Demo Ticket
-              </Button>
-            ) : (
-              <Button asChild className="mt-5">
-                <Link to="/login" search={{ redirect: "/help" }}>
-                  Login to submit
-                </Link>
-              </Button>
-            )}
-            <p className="text-xs text-muted-foreground mt-4">
-              Demo tickets are stored in this browser only; they are not sent to a support team.
+        <aside className="space-y-5" aria-label="Contact support">
+          <section className="panel space-y-3">
+            <h2>Contact Propown support</h2>
+            <p className="subtitle">
+              For help with an existing listing or deal, include its reference in your email.
             </p>
-          </form>
-        )}
+            <Button asChild>
+              <a href={supportEmailHref} className="max-w-full whitespace-normal break-all">
+                <Mail size={16} aria-hidden="true" /> {supportEmail}
+              </a>
+            </Button>
+          </section>
+          {isDemoMode && (
+            <form
+              className="panel"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!s.session) {
+                  return;
+                }
+                const submitted = act(
+                  () => supportService.submit(`${type}: ${reason}`),
+                  "Demonstration support ticket submitted",
+                );
+                if (submitted) setReason("");
+              }}
+            >
+              <h3>Submit a support ticket</h3>
+              <label htmlFor="support-type">Issue</label>
+              <select id="support-type" value={type} onChange={(e) => setType(e.target.value)}>
+                {[
+                  "Listing assistance",
+                  "Payment assistance",
+                  "Refund assistance",
+                  "Fraudulent listing",
+                  "Unavailable property",
+                  "Contact-sharing violation",
+                  "Dispute",
+                ].map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+              <label htmlFor="support-reason" className="mt-5">
+                Details and property/deal reference
+              </label>
+              <textarea
+                id="support-reason"
+                required
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+              {s.session ? (
+                <Button type="submit" className="mt-5">
+                  Submit Demo Ticket
+                </Button>
+              ) : (
+                <Button asChild className="mt-5">
+                  <Link to="/login" search={{ redirect: "/help" }}>
+                    Login to submit
+                  </Link>
+                </Button>
+              )}
+              <p className="text-xs text-muted-foreground mt-4">
+                Demo tickets are stored in this browser only; they are not sent to a support team.
+              </p>
+            </form>
+          )}
+        </aside>
       </div>
     </main>
   );
