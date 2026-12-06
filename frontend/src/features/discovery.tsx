@@ -63,7 +63,7 @@ declare module "@tanstack/react-router" {
     propownSearchOrigin?: Coordinates;
   }
 }
-const PropertyMap = lazy(() => import("@/components/marketplace/map"));
+const CatalogMap = lazy(() => import("@/components/marketplace/catalog-map"));
 function detectLocation(onLocation: (location: Coordinates) => void) {
   if (!navigator.geolocation) {
     toast.error("Location detection is unavailable. Choose a location manually.");
@@ -755,8 +755,7 @@ export function BuyPage({ search }: { search: BuySearch }) {
               <div className="mb-6">
                 <ClientOnly fallback={<div className="map-container" />}>
                   <Suspense fallback={<div className="map-container" />}>
-                    <PropertyMap
-                      key={mapCenter.join(",")}
+                    <CatalogMap
                       center={mapCenter}
                       areas={results.map((p) => ({
                         id: p.id,
@@ -941,9 +940,18 @@ export function PropertyDetails({ id }: { id: string }) {
               </p>
               <ClientOnly fallback={<div className="map-container" />}>
                 <Suspense fallback={<div className="map-container" />}>
-                  <PropertyMap center={p.approximate} />
+                  <CatalogMap center={p.approximate} />
                 </Suspense>
               </ClientOnly>
+              <Button variant="outline" size="sm" className="mt-3" asChild>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.approximate.join(","))}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Explore this area in Google Maps <ArrowUpRight />
+                </a>
+              </Button>
             </section>
             <div className="mt-5">
               <SafetyNotice />

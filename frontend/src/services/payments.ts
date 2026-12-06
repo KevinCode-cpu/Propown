@@ -49,6 +49,13 @@ interface RazorpayOptions {
   currency: "INR";
   name: string;
   description: string;
+  config: {
+    display: {
+      blocks: { upi: { name: string; instruments: { method: "upi" }[] } };
+      sequence: string[];
+      preferences: { show_default_blocks: boolean };
+    };
+  };
   handler: (proof: CheckoutProof) => void;
   modal: { ondismiss: () => void };
 }
@@ -172,6 +179,13 @@ export function openCheckout(
       description: order.key_id.startsWith("rzp_live_")
         ? "Platform commission"
         : "Test commission payment",
+      config: {
+        display: {
+          blocks: { upi: { name: "Pay via UPI", instruments: [{ method: "upi" }] } },
+          sequence: ["block.upi"],
+          preferences: { show_default_blocks: true },
+        },
+      },
       handler: resolve,
       modal: { ondismiss: () => resolve(null) },
     });

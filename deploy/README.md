@@ -10,6 +10,14 @@ The root [Render Blueprint](../render.yaml) runs a single Docker web service in 
 4. In the Render service's **Environment → Secret Files**, add `firebase-admin.json` using the Firebase Admin SDK credential with permission to look up Firebase users. Render mounts this file as `/etc/secrets/firebase-admin.json`. After saving, rebuild and deploy so the frontend receives the public Firebase configuration. Add a JSON array to `CORS_ORIGINS` only if there are additional approved origins. [Render secret files](https://render.com/docs/configure-environment-variables#secret-files) · [Firebase Admin setup](https://firebase.google.com/docs/admin/setup)
 5. Check `/api/v1/ready`, open **Buy Land**, then verify Google sign-in, a listing photo, and private chat with two accounts. Enable Firebase Phone and SMS billing when phone sign-in is ready. Checkout starts disabled. Enable live Razorpay only after its production account and webhook are ready.
 
+### Google Maps
+
+Enable Maps JavaScript API in a billing-enabled Google Cloud project. Restrict a browser API key to **Maps JavaScript API** and the Propown HTTPS origin (`https://propown.onrender.com`). Set `VITE_GOOGLE_MAPS_API_KEY` under **Propown → Environment** on Render and choose **Save, rebuild, and deploy**. For Compose, set `GOOGLE_MAPS_BROWSER_KEY` before building. Without a key or if Google Maps fails to load, the public catalog uses OpenStreetMap. The Maps API receives approximate public listing areas. The seller boundary editor and the unlocked private map use the existing map components. [Google Maps setup](https://developers.google.com/maps/documentation/javascript/get-api-key) · [Render environment variables](https://render.com/docs/configure-environment-variables)
+
+### Razorpay UPI
+
+Use an activated merchant account with UPI enabled and automatic capture configured. Razorpay Checkout presents UPI and its available app or QR flow. Test checkout and payment verification with test credentials against a separate development database before enabling live payments. On Render, add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` in **Propown → Environment**, configure the signed webhook events in [Deploy and verify](#deploy-and-verify), and set `PAYMENT_MODE=razorpay_live` when the account is ready. A fresh service defaults to disabled checkout. [Razorpay UPI](https://razorpay.com/docs/payments/payment-methods/upi/)
+
 ## Docker Compose on Linux
 
 The Compose stack runs on a Linux host with Docker Engine and the Compose plugin. Caddy terminates HTTPS and routes the TanStack Start frontend, FastAPI, and chat WebSockets under one hostname. Supabase hosts PostgreSQL and PostGIS. The migration job uses the Supabase owner URL. The API connects using the restricted `propown_app` role.

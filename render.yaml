@@ -23,5 +23,3 @@ services:
         value: /etc/secrets/firebase-admin.json
       - key: APP_ENVIRONMENT
         value: production
-      - key: PAYMENT_MODE
-        value: disabled
