@@ -103,6 +103,24 @@ private_locations = Table(
     Column("declared_at", DateTime(timezone=True)),
 )
 
+saved_properties = Table(
+    "saved_properties", metadata,
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("property_id", ForeignKey("properties.id", ondelete="CASCADE"), primary_key=True, index=True),
+    Column("saved_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+Index("ix_saved_properties_recent", saved_properties.c.user_id, saved_properties.c.saved_at.desc(),
+      saved_properties.c.property_id.desc())
+
+recently_viewed_properties = Table(
+    "recently_viewed_properties", metadata,
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("property_id", ForeignKey("properties.id", ondelete="CASCADE"), primary_key=True, index=True),
+    Column("viewed_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+Index("ix_recently_viewed_properties_recent", recently_viewed_properties.c.user_id,
+      recently_viewed_properties.c.viewed_at.desc(), recently_viewed_properties.c.property_id.desc())
+
 property_photos = Table(
     "property_photos",
     metadata,

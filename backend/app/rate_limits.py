@@ -6,7 +6,7 @@ from sqlalchemy.engine import Connection
 from .models import account_request_limits
 
 write_methods = frozenset(("POST", "PUT", "PATCH", "DELETE"))
-account_limits = {"chat": 45, "cases": 12, "checkout": 24, "listings": 24, "writes": 120}
+account_limits = {"chat": 45, "cases": 12, "checkout": 24, "listings": 24, "history": 60, "writes": 120}
 
 
 def request_scope(request: Request) -> str:
@@ -19,6 +19,8 @@ def request_scope(request: Request) -> str:
         return "checkout"
     if "/seller/properties/" in path and request.method in ("POST", "PUT"):
         return "listings"
+    if path.startswith("/api/v1/users/me/recently-viewed/"):
+        return "history"
     return "writes"
 
 

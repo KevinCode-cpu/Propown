@@ -32,12 +32,14 @@ import {
   PropertyCard,
   PhotoPlaceholder,
   PropertyPhoto,
+  SaveButton,
   SafetyNotice,
   Dialog,
   act,
 } from "@/components/marketplace/shared";
 import { isSamplePhoto } from "@/services/api";
-import { preferencesService, requestService, savedService, useMarketplace } from "@/services/store";
+import { preferencesService, requestService, useMarketplace } from "@/services/store";
+import { useRecordPropertyView } from "@/services/buyer-activity";
 import {
   isPropertyNotFound,
   useCatalog,
@@ -798,6 +800,7 @@ export function PropertyDetails({ id }: { id: string }) {
         )),
   );
   const p = isDemoMode ? demoProperty : request.data;
+  useRecordPropertyView(p?.status === "Available" ? p.id : undefined);
   if (!isDemoMode && !p && (request.isPending || !isPropertyNotFound(request.error)))
     return (
       <main className="container page-main">
@@ -978,15 +981,6 @@ export function PropertyDetails({ id }: { id: string }) {
                     {sent ? "Request Sent" : "Send Interest Request"}
                     <ArrowRight />
                   </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full mt-3"
-                    onClick={() => requireLogin(() => savedService.toggle(id))}
-                  >
-                    {s.session && (s.saved[s.session.id] ?? []).includes(id)
-                      ? "Remove from Saved"
-                      : "Save Property"}
-                  </Button>
                 </>
               ) : (
                 <PropertyInterestAction
@@ -995,6 +989,7 @@ export function PropertyDetails({ id }: { id: string }) {
                   available={request.data?.interestOpen ?? false}
                 />
               )}
+              <SaveButton id={id} compact={false} />
             </div>
             <div className="panel">
               <h3>{isDemoMode ? "Seller #1024" : "Seller"}</h3>

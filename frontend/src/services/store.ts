@@ -198,6 +198,24 @@ export const savedService = {
     });
   },
 };
+export const recentlyViewedService = {
+  record: (id: string) => {
+    const user = current();
+    update((s) => {
+      const views = (s.recentlyViewed ??= {});
+      views[user.id] = [id, ...(views[user.id] ?? []).filter((previous) => previous !== id)].slice(
+        0,
+        30,
+      );
+    });
+  },
+  clear: () => {
+    const user = current();
+    update((s) => {
+      if (s.recentlyViewed) delete s.recentlyViewed[user.id];
+    });
+  },
+};
 export const propertyService = {
   publish: (property: ListingInput, id?: string, options: ListingOptions = {}) => {
     const user = current();

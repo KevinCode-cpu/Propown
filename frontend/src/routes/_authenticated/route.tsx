@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated")({
     if (!isDemoMode) {
       const path = location.pathname.replace(/\/$/, "");
       if (
-        !/^\/(sell|profile|complete-profile|admin|requests|notifications|payments|messages(?:\/[^/]+)?|deals(?:\/[^/]+(?:\/(?:payment|contact|refund))?)?|my-listings(?:\/[^/]+\/edit)?)$/.test(
+        !/^\/(sell|profile|complete-profile|admin|requests|notifications|payments|saved|recently-viewed|messages(?:\/[^/]+)?|deals(?:\/[^/]+(?:\/(?:payment|contact|refund))?)?|my-listings(?:\/[^/]+\/edit)?)$/.test(
           path,
         )
       ) {

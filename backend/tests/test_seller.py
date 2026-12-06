@@ -36,6 +36,7 @@ def preview(monkeypatch):
             "contact_unlocks", "payment_webhook_events", "active_deal_listings", "deal_resolutions",
             "refund_tickets", "commission_refunds", "property_status_history",
             "user_roles", "admin_audit_logs", "reports", "deal_disputes", "moderation_events", "account_request_limits",
+            "saved_properties", "recently_viewed_properties",
         ):
             connection.execute(text(f"CREATE TEMP TABLE {name} (LIKE {schema}.{name} INCLUDING ALL)"))
         connection.commit()

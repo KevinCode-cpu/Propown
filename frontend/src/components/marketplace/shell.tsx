@@ -4,6 +4,7 @@ import {
   Bell,
   ChevronDown,
   Heart,
+  History,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -42,6 +43,7 @@ const accountLinks = [
   { to: "/dashboard", title: "My Dashboard", icon: LayoutDashboard },
   { to: "/my-listings", title: "My Listings", icon: PanelsTopLeft },
   { to: "/saved", title: "Saved Properties", icon: Heart },
+  { to: "/recently-viewed", title: "Recently Viewed", icon: History },
   { to: "/requests", title: "Interest Requests", icon: Inbox },
   { to: "/messages", title: "Messages", icon: MessageSquare },
   { to: "/deals", title: "My Deals", icon: Handshake },
@@ -53,6 +55,8 @@ const accountLinks = [
 const liveAccountLinks = accountLinks.filter(
   ({ to }) =>
     to === "/my-listings" ||
+    to === "/saved" ||
+    to === "/recently-viewed" ||
     to === "/profile" ||
     to === "/requests" ||
     to === "/notifications" ||
@@ -68,8 +72,8 @@ export function AccountLayout({ children }: { children: ReactNode }) {
         {(isDemoMode
           ? [
               { title: "Overview", links: accountLinks.slice(0, 1) },
-              { title: "Your marketplace", links: accountLinks.slice(1, 7) },
-              { title: "Account", links: accountLinks.slice(7) },
+              { title: "Your marketplace", links: accountLinks.slice(1, 8) },
+              { title: "Account", links: accountLinks.slice(8) },
             ]
           : [{ title: "Account", links: liveAccountLinks }]
         ).map((group) => (
@@ -203,6 +207,13 @@ export function Shell({ children }: { children: ReactNode }) {
               </>
             ) : user ? (
               <>
+                {account.data?.complete && (
+                  <Button variant="ghost" size="icon" asChild title="Saved properties">
+                    <Link to="/saved" aria-label="Saved properties">
+                      <Heart />
+                    </Link>
+                  </Button>
+                )}
                 {account.data?.complete && (
                   <Button variant="ghost" size="icon" asChild title="Messages">
                     <Link to="/messages" aria-label="Messages">

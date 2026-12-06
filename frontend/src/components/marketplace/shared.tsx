@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isSamplePhoto } from "@/services/api";
+import { apiError, useAccount, usePhoneUser } from "@/services/accounts";
+import { useChangeSavedProperty, useSavedPropertyIds } from "@/services/buyer-activity";
 import { savedService, useMarketplace } from "@/services/store";
 import { isDemoMode } from "@/services/mode";
 import { compactPrice, convertArea, currency } from "@/services/rules";
@@ -66,28 +68,71 @@ export function PropertyPhoto({
     />
   );
 }
-export function SaveButton({ id }: { id: string }) {
+export function SaveButton({ id, compact = true }: { id: string; compact?: boolean }) {
   const s = useMarketplace();
   const navigate = useNavigate();
-  const saved = s.session && (s.saved[s.session.id] ?? []).includes(id);
+  const user = usePhoneUser();
+  const account = useAccount();
+  const liveIds = useSavedPropertyIds(account.data?.complete ? user : null);
+  const change = useChangeSavedProperty();
+  const saved = isDemoMode
+    ? Boolean(s.session && (s.saved[s.session.id] ?? []).includes(id))
+    : Boolean(liveIds.data?.includes(id));
+  const label = saved ? "Remove from saved properties" : "Save property";
+  const propertyPath = `/properties/${encodeURIComponent(id)}`;
+
+  async function toggle() {
+    if (isDemoMode) {
+      if (s.session) act(() => savedService.toggle(id));
+      else void navigate({ to: "/login", search: { redirect: propertyPath } });
+      return;
+    }
+    if (!user) {
+      void navigate({ to: "/login", search: { redirect: propertyPath } });
+      return;
+    }
+    if (account.isError) {
+      toast.error(apiError(account.error, "Your account could not be loaded. Try again."));
+      void account.refetch();
+      return;
+    }
+    if (!account.data?.complete) {
+      void navigate({ to: "/complete-profile", search: { redirect: propertyPath } });
+      return;
+    }
+    if (!liveIds.data) {
+      const retry = await liveIds.refetch();
+      if (!retry.data) {
+        toast.error(apiError(retry.error, "Saved properties could not be loaded. Try again."));
+        return;
+      }
+      await change.mutateAsync({ user, id, saved: !retry.data.includes(id) });
+      return;
+    }
+    await change.mutateAsync({ user, id, saved: !saved });
+  }
+
   return (
     <Button
-      variant="ghost"
-      size="icon"
-      className={`card-save ${saved ? "saved" : ""}`}
-      title={saved ? "Remove from saved properties" : "Save property"}
-      aria-label={saved ? "Remove from saved properties" : "Save property"}
+      variant={compact ? "ghost" : "outline"}
+      size={compact ? "icon" : "default"}
+      className={compact ? `card-save ${saved ? "saved" : ""}` : "mt-3 w-full"}
+      title={label}
+      aria-label={label}
+      disabled={
+        change.isPending ||
+        (!isDemoMode && !!user && (account.isPending || (liveIds.isFetching && !liveIds.data)))
+      }
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!s.session) {
-          void navigate({ to: "/login", search: { redirect: `/properties/${id}` } });
-          return;
-        }
-        act(() => savedService.toggle(id));
+        void toggle().catch((error) =>
+          toast.error(apiError(error, "Could not update saved properties.")),
+        );
       }}
     >
-      <Heart />
+      <Heart className={saved ? "fill-current" : undefined} aria-hidden="true" />
+      {!compact && (saved ? "Remove from saved" : "Save property")}
     </Button>
   );
 }
@@ -117,7 +162,7 @@ export function PropertyCard({
             <PhotoPlaceholder category={p.category} />
           )}
         </Link>
-        {isDemoMode && <SaveButton id={p.id} />}
+        <SaveButton id={p.id} />
       </div>
       <div className="card-body">
         <p className="card-category">{p.category}</p>

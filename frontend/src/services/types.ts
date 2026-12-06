@@ -113,6 +113,7 @@ export interface MockState {
   properties: Property[];
   propertyBoundaries?: Record<string, Boundary>;
   saved: Record<string, string[]>;
+  recentlyViewed?: Record<string, string[]>;
   requests: InterestRequest[];
   conversations: Conversation[];
   deals: Deal[];

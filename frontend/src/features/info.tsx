@@ -337,6 +337,12 @@ export function PolicyPage({ kind }: { kind: "privacy" | "terms" | "about" | "sa
           Public listings use approximate locations and anonymous seller IDs. Contacts are disclosed
           only to authorized deal participants after both payments are verified.
         </p>
+        {kind === "privacy" && !isDemoMode && (
+          <p>
+            Propown stores saved listings and up to 30 recently viewed listings on your account. You
+            can remove saved listings or clear your viewing history from your account menu.
+          </p>
+        )}
         {isDemoMode ? (
           <p>
             Demonstration account and marketplace data is stored in your browser. Use fictional

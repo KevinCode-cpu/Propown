@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .accounts.router import Database, router as account_router
+from .accounts.buyer_activity import router as buyer_activity_router
 from .admin.cases import router as cases_router
 from .admin.router import router as admin_router
 from .catalog.router import router as catalog_router
@@ -24,7 +25,7 @@ app.add_middleware(RequestProtection)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins,
-    allow_methods=["GET", "POST", "PUT", "PATCH"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -43,6 +44,7 @@ def readiness(database: Database) -> dict[str, str]:
 
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(account_router, prefix="/api/v1")
+app.include_router(buyer_activity_router, prefix="/api/v1")
 app.include_router(cases_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(seller_router, prefix="/api/v1")

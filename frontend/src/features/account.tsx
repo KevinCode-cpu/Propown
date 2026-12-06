@@ -19,6 +19,7 @@ import {
   dealService,
   notificationService,
   propertyService,
+  recentlyViewedService,
   requestService,
   useMarketplace,
 } from "@/services/store";
@@ -26,6 +27,11 @@ import { compactPrice, currency, mutuallyConfirmed } from "@/services/rules";
 import type { PropertyStatus } from "@/services/types";
 import { isDemoMode } from "@/services/mode";
 import { apiError, usePhoneUser } from "@/services/accounts";
+import {
+  useClearRecentlyViewed,
+  useRecentlyViewed,
+  useSavedProperties,
+} from "@/services/buyer-activity";
 import {
   refreshListings,
   updateListingStatus,
@@ -182,34 +188,130 @@ export function DashboardPage() {
     </AccountLayout>
   );
 }
-export function SavedPage() {
+export function BuyerActivityPage({ view }: { view: "saved" | "recent" }) {
   const s = useMarketplace();
-  const ids = s.session ? (s.saved[s.session.id] ?? []) : [];
-  const properties = s.properties.filter((p) => ids.includes(p.id));
+  const user = usePhoneUser();
+  const viewingSaved = view === "saved";
+  const saved = useSavedProperties(viewingSaved ? user : null);
+  const recent = useRecentlyViewed(viewingSaved ? null : user);
+  const activity = viewingSaved ? saved : recent;
+  const clear = useClearRecentlyViewed();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const ids = s.session
+    ? viewingSaved
+      ? s.saved[s.session.id]
+      : s.recentlyViewed?.[s.session.id]
+    : [];
+  const demoProperties = (ids ?? []).flatMap((id) => {
+    const property = s.properties.find((item) => item.id === id && item.status === "Available");
+    return property ? [property] : [];
+  });
+  const properties = isDemoMode
+    ? demoProperties
+    : viewingSaved
+      ? [
+          ...new Map(
+            saved.data?.pages.flatMap((page) => page.items.map((item) => [item.id, item] as const)),
+          ).values(),
+        ]
+      : (recent.data ?? []);
+  const loading = !isDemoMode && activity.isPending;
+  const failed = !isDemoMode && activity.isError && !activity.data;
+
+  async function clearHistory() {
+    if (isDemoMode) recentlyViewedService.clear();
+    else if (user) await clear.mutateAsync(user);
+    setConfirmClear(false);
+  }
+
   return (
     <AccountLayout>
       <div className="page-heading">
-        <div>
-          <h1>Saved properties.</h1>
-          <p className="subtitle">The land you’re keeping an eye on.</p>
+        <h1>{viewingSaved ? "Saved properties" : "Recently viewed"}</h1>
+        <div className="actions">
+          {!viewingSaved && properties.length > 0 && (
+            <Button variant="outline" onClick={() => setConfirmClear(true)}>
+              Clear history
+            </Button>
+          )}
+          <Button variant="outline" asChild>
+            <Link to="/buy">
+              Browse land <ArrowRight />
+            </Link>
+          </Button>
         </div>
-        <Button variant="outline" asChild>
-          <Link to="/buy">
-            Explore Land <ArrowRight />
+      </div>
+      <nav className="category-tabs" aria-label="Your properties">
+        <Button variant={viewingSaved ? "categoryActive" : "category"} asChild>
+          <Link to="/saved" activeOptions={{ exact: true }}>
+            Saved
           </Link>
         </Button>
-      </div>
-      <div className="property-grid">
-        {properties.map((p) => (
-          <PropertyCard key={p.id} property={p} />
-        ))}
-      </div>
-      {properties.length === 0 && (
-        <Empty title="Nothing saved yet" description="Save a property to find it here later.">
-          <Button asChild>
-            <Link to="/buy">Browse Land</Link>
+        <Button variant={!viewingSaved ? "categoryActive" : "category"} asChild>
+          <Link to="/recently-viewed" activeOptions={{ exact: true }}>
+            Recently viewed
+          </Link>
+        </Button>
+      </nav>
+      {loading && (
+        <p role="status" className="subtitle">
+          Loading properties…
+        </p>
+      )}
+      {failed && (
+        <Empty title="Properties could not be loaded" description="Try again to reload this list.">
+          <Button variant="outline" onClick={() => void activity.refetch()}>
+            Try again
           </Button>
         </Empty>
+      )}
+      {!loading &&
+        !failed &&
+        (properties.length > 0 ? (
+          <div className="property-grid">
+            {properties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        ) : (
+          <Empty
+            title={viewingSaved ? "Nothing saved yet" : "No recently viewed properties"}
+            description={
+              viewingSaved
+                ? "Select the heart on a listing to save it here."
+                : "Open a listing while signed in to find it here later."
+            }
+          />
+        ))}
+      {!isDemoMode && viewingSaved && saved.hasNextPage && (
+        <div className="actions mt-5">
+          <Button
+            variant="outline"
+            onClick={() => void saved.fetchNextPage()}
+            disabled={saved.isFetchingNextPage}
+          >
+            {saved.isFetchingNextPage
+              ? "Loading…"
+              : saved.isFetchNextPageError
+                ? "Retry loading more"
+                : "Load more saved properties"}
+          </Button>
+        </div>
+      )}
+      {confirmClear && (
+        <Dialog title="Clear recently viewed properties?" onClose={() => setConfirmClear(false)}>
+          <p className="subtitle mb-4">This clears the viewing history for your account.</p>
+          <Button
+            disabled={clear.isPending}
+            onClick={() =>
+              void clearHistory().catch((error) =>
+                toast.error(apiError(error, "Viewing history could not be cleared.")),
+              )
+            }
+          >
+            Clear history
+          </Button>
+        </Dialog>
       )}
     </AccountLayout>
   );

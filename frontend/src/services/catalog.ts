@@ -25,7 +25,7 @@ interface CatalogPage {
 export const isPropertyNotFound = (error: unknown) =>
   isAxiosError(error) && error.response?.status === 404;
 
-function withPhotoUrls(property: PublicProperty): PublicProperty {
+export function withPhotoUrls(property: PublicProperty): PublicProperty {
   return { ...property, ...(property.photos && { photos: property.photos.map(publicMediaUrl) }) };
 }
 
