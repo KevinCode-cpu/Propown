@@ -68,6 +68,8 @@ def reconcile_event(database, gateway, payment_id, refund_id):
 
 def process_due(database, settings: Settings, deal_id: str | None = None):
     provider = payment_provider(settings)
+    if provider not in ("local_test", "razorpay_live", "razorpay_test"):
+        return
     query = select(refunds.id, deals.c.conversation_id).select_from(
         commission_refunds.join(commission_payments).join(deals)
     ).where(refunds.status.in_(active), refunds.next_check <= func.clock_timestamp(), payments.provider == provider)

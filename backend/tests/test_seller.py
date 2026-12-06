@@ -28,6 +28,7 @@ def preview(monkeypatch):
     if not url:
         pytest.skip("Set TEST_DATABASE_URL to a migrated PostgreSQL/PostGIS database.")
     with get_engine(url).connect() as connection:
+        schema = connection.dialect.identifier_preparer.quote_schema(connection.dialect.default_schema_name)
         for name in (
             "users", "properties", "property_private_locations", "property_photos",
             "interest_requests", "conversations", "interest_notifications",
@@ -36,7 +37,7 @@ def preview(monkeypatch):
             "refund_tickets", "commission_refunds", "property_status_history",
             "user_roles", "admin_audit_logs", "reports", "deal_disputes", "moderation_events", "account_request_limits",
         ):
-            connection.execute(text(f"CREATE TEMP TABLE {name} (LIKE public.{name} INCLUDING ALL)"))
+            connection.execute(text(f"CREATE TEMP TABLE {name} (LIKE {schema}.{name} INCLUDING ALL)"))
         connection.commit()
         identity = {"phone": FirebaseIdentity("firebase-a", "+916000000001")}
         monkeypatch.setitem(app.dependency_overrides, verify_firebase_identity, lambda: identity["phone"])

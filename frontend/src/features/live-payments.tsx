@@ -13,10 +13,14 @@ import {
   paymentKey,
   refreshDealPayment,
   simulateDealPayment,
+  startUpiPayment,
   submitCheckoutProof,
+  submitUpiReference,
   useDealContact,
   useDealPayments,
+  type PaymentOverview,
   type PaymentStatus,
+  type UpiInstructions,
 } from "@/services/payments";
 
 const PropertyMap = lazy(() => import("@/components/marketplace/map"));
@@ -28,6 +32,114 @@ const statuses: Record<PaymentStatus, string> = {
   PARTIALLY_REFUNDED: "Partially refunded",
   REFUNDED: "Refunded",
 };
+
+function ManualUpiPayment({
+  user,
+  id,
+  commission,
+  status,
+}: {
+  user: User;
+  id: string;
+  commission: string;
+  status: PaymentOverview;
+}) {
+  const cache = useQueryClient();
+  const [details, setDetails] = useState<UpiInstructions>();
+  const [reference, setReference] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const ownStatus = status.party === "buyer" ? status.buyer_status : status.seller_status;
+
+  async function run(action: "start" | "submit") {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (action === "start") {
+        const payment = await startUpiPayment(user, id);
+        cache.setQueryData(paymentKey(user, id), payment.overview);
+        setDetails(payment);
+      } else {
+        const payment = await submitUpiReference(user, id, reference.trim());
+        cache.setQueryData(paymentKey(user, id), payment);
+        setReference("");
+        setDetails(undefined);
+      }
+    } catch (failure) {
+      setError(apiError(failure, "The UPI payment details could not be updated."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {ownStatus === "PROCESSING" && status.own_bank_reference && (
+        <p role="status">
+          Your UPI reference {status.own_bank_reference} is awaiting bank verification.
+        </p>
+      )}
+      {ownStatus === "FAILED" && (
+        <p className="subtitle">
+          The submitted reference could not be verified. Check the transfer details before
+          submitting another reference.
+        </p>
+      )}
+      {status.can_checkout &&
+        (details ? (
+          <div className="space-y-3">
+            <p>
+              Scan with your UPI app and pay <strong>{commission}</strong> to Propown. If you
+              already paid, submit your bank reference below.
+            </p>
+            <img
+              className="w-52 max-w-full rounded bg-white"
+              src={`data:image/png;base64,${details.qr_png_base64}`}
+              alt="Propown commission payment UPI QR code"
+            />
+            <p className="break-all text-sm">
+              Receiving UPI ID <strong>{details.payee_id}</strong>
+            </p>
+          </div>
+        ) : (
+          <Button disabled={busy} onClick={() => void run("start")}>
+            Show UPI payment instructions
+          </Button>
+        ))}
+      {status.can_submit_upi_reference && (
+        <form
+          className="space-y-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void run("submit");
+          }}
+        >
+          <label className="block">
+            12-digit UPI bank reference (UTR or RRN)
+            <input
+              required
+              inputMode="numeric"
+              autoComplete="off"
+              pattern="[0-9]{12}"
+              maxLength={12}
+              value={reference}
+              onChange={(event) => setReference(event.target.value)}
+            />
+          </label>
+          <Button type="submit" disabled={busy || !/^[0-9]{12}$/.test(reference)}>
+            Submit for verification
+          </Button>
+        </form>
+      )}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function LiveDealPayments({
   user,
@@ -101,6 +213,11 @@ export function LiveDealPayments({
             <span>Seller{status.party === "seller" ? " (you)" : ""}</span>
             <span className="badge">{statuses[status.seller_status]}</span>
           </div>
+          {status.has_simulated_payments && (
+            <p className="subtitle">
+              This deal contains simulated payments. No money was collected for those payments.
+            </p>
+          )}
           {status.unlocked_at ? (
             <Button asChild>
               <Link to="/deals/$dealId/contact" params={{ dealId: id }}>
@@ -115,7 +232,10 @@ export function LiveDealPayments({
             )
           )}
           {status.checkout_message && <p className="subtitle">{status.checkout_message}</p>}
-          {(status.can_checkout || status.can_refresh) && (
+          {status.provider === "manual_upi" && (
+            <ManualUpiPayment user={user} id={id} commission={commission} status={status} />
+          )}
+          {status.provider !== "manual_upi" && (status.can_checkout || status.can_refresh) && (
             <div className="actions">
               {status.can_checkout && (
                 <Button disabled={busy} onClick={() => void run("pay")}>

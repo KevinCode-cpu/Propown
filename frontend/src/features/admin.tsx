@@ -35,7 +35,13 @@ const sections = {
 };
 type Tab = keyof typeof sections;
 type Fact = [string, ReactNode];
-type Change = { title: string; path: string; body: Record<string, string | boolean> };
+type Change = {
+  title: string;
+  path: string;
+  body: Record<string, string | boolean>;
+  instructions?: string;
+  bankReference?: boolean;
+};
 type Review = { type: "listing" | "deal" | "message"; id: string };
 const filters: Partial<Record<Section, [string, string][]>> = {
   users: [
@@ -66,6 +72,8 @@ const filters: Partial<Record<Section, [string, string][]>> = {
   ],
   payments: [
     ["refund_attention", "Refunds needing attention"],
+    ["upi_review", "UPI receipts awaiting review"],
+    ["manual_upi", "Manual UPI"],
     ["razorpay_live", "Razorpay live"],
     ["razorpay_test", "Razorpay test"],
     ["local_test", "Local simulation"],
@@ -77,6 +85,7 @@ const providerNames: Record<string, string> = {
   local_test: "Local simulation",
   razorpay_test: "Razorpay test",
   razorpay_live: "Razorpay live",
+  manual_upi: "Manual UPI",
 };
 const dateFormat = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -119,14 +128,85 @@ function paymentFacts(row: RecordRow): Fact[] {
     ["Commission", paise(row.amount_paise)],
     ["Verified", date(row.verified_at)],
     ["Order reference", row.order_id],
-    ["Payment reference", row.payment_id],
+    [
+      row.provider === "manual_upi" ? "Submitted bank reference" : "Payment reference",
+      row.bank_reference ?? row.payment_id,
+    ],
     ["Deal", row.deal_id],
     ["Refund status", readable(row.refund_status)],
     ["Refund amount", paise(row.refund_paise)],
     ["Deduction", paise(row.deduction_paise)],
-    ["Gateway refund reference", row.provider_ref],
+    [
+      "Refund reference",
+      row.provider === "manual_upi" ? row.provider_ref?.replace(/^upi_/, "") : row.provider_ref,
+    ],
     ["Refund updated", date(row.refund_updated_at)],
   ];
+}
+
+function ManualPaymentActions({
+  row,
+  change,
+}: {
+  row: RecordRow;
+  change: (value: Change) => void;
+}) {
+  if (row.provider !== "manual_upi" || !row.deal_id || !row.party) return null;
+  const path = `deals/${encodeURIComponent(row.deal_id)}/upi/${encodeURIComponent(row.party)}`;
+  const reference = row.bank_reference;
+  if (row.status === "PROCESSING" && reference) {
+    return (
+      <>
+        <Button
+          size="sm"
+          onClick={() =>
+            change({
+              title: "Verify UPI payment",
+              path: `${path}/receipt`,
+              body: { reference, decision: "verify" },
+              instructions: `Match the successful incoming bank credit of ${paise(row.amount_paise)} to reference ${reference} before confirming.`,
+            })
+          }
+        >
+          Verify UPI payment
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            change({
+              title: "Reject UPI reference",
+              path: `${path}/receipt`,
+              body: { reference, decision: "reject" },
+              instructions: `Review bank reference ${reference} before returning it to the participant for correction.`,
+            })
+          }
+        >
+          Reject reference
+        </Button>
+      </>
+    );
+  }
+  if (row.refund_status === "QUEUED") {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() =>
+          change({
+            title: "Record UPI refund",
+            path: `${path}/refund`,
+            body: {},
+            bankReference: true,
+            instructions: `After returning ${paise(row.refund_paise)} to the original payer in your UPI app or bank, enter the outgoing bank reference.`,
+          })
+        }
+      >
+        Record UPI refund
+      </Button>
+    );
+  }
+  return null;
 }
 
 function dealFacts(row: RecordRow): Fact[] {
@@ -456,13 +536,16 @@ function RecordCard({
       : `Commission · ${readable(row.status)}`;
     facts = paymentFacts(row);
     actions = row.deal_id && (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => inspect({ type: "deal", id: row.deal_id! })}
-      >
-        Review deal
-      </Button>
+      <>
+        <ManualPaymentActions row={row} change={change} />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => inspect({ type: "deal", id: row.deal_id! })}
+        >
+          Review deal
+        </Button>
+      </>
     );
   } else if (section === "notifications") {
     title = row.event === "Availability" ? "Availability check" : readable(row.event);
@@ -609,11 +692,16 @@ function ChangeDialog({ user, change, close }: { user: User; change: Change; clo
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [reference, setReference] = useState("");
   async function save() {
     setBusy(true);
     setError("");
     try {
-      await changeAdminRecord(user, change.path, { ...change.body, reason: reason.trim() });
+      await changeAdminRecord(user, change.path, {
+        ...change.body,
+        ...(change.bankReference ? { reference: reference.trim() } : {}),
+        reason: reason.trim(),
+      });
       await Promise.all([
         cache.invalidateQueries({ queryKey: adminKey(user) }),
         cache.invalidateQueries({ queryKey: ["public-catalog"] }),
@@ -635,6 +723,20 @@ function ChangeDialog({ user, change, close }: { user: User; change: Change; clo
           void save();
         }}
       >
+        {change.instructions && <p>{change.instructions}</p>}
+        {change.bankReference && (
+          <label className="block">
+            12-digit outgoing UPI bank reference
+            <input
+              required
+              inputMode="numeric"
+              pattern="[0-9]{12}"
+              maxLength={12}
+              value={reference}
+              onChange={(event) => setReference(event.target.value)}
+            />
+          </label>
+        )}
         <label className="block">
           Reason for the audit log
           <textarea
@@ -651,7 +753,14 @@ function ChangeDialog({ user, change, close }: { user: User; change: Change; clo
             {error}
           </p>
         )}
-        <Button type="submit" disabled={busy || reason.trim().length < 3}>
+        <Button
+          type="submit"
+          disabled={
+            busy ||
+            reason.trim().length < 3 ||
+            (change.bankReference && !/^[0-9]{12}$/.test(reference))
+          }
+        >
           {busy ? "Saving…" : "Confirm action"}
         </Button>
       </form>

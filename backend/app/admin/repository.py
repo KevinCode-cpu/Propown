@@ -55,7 +55,7 @@ def listing_query():
 def payment_query():
     return select(
         payment.deal_id, payment.party, payment.provider, payment.status, payment.order_id,
-        payment.payment_id, payment.amount_paise, payment.verified_at,
+        payment.payment_id, payment.bank_reference, payment.amount_paise, payment.verified_at,
         refund.status.label("refund_status"), refund.amount_paise.label("refund_paise"),
         refund.deduction_paise, refund.provider_ref, refund.updated_at.label("refund_updated_at"),
     ).select_from(commission_payments.outerjoin(commission_refunds, refund.payment_id == payment.payment_id))
@@ -109,10 +109,13 @@ def list_rows(database, section, limit, offset, search, state):
             query = query.where(func.coalesce(resolution.state, "OPEN") == state)
     elif section == "payments":
         query = payment_query()
-        fields = (payment.deal_id, payment.order_id, payment.payment_id, refund.provider_ref)
+        fields = (payment.deal_id, payment.order_id, payment.payment_id, payment.bank_reference, refund.provider_ref)
         ordering = (refund.updated_at.desc().nulls_last(), payment.verified_at.desc().nulls_last(), payment.order_id)
         if state == "refund_attention":
             query = query.where(refund.status.in_(("QUEUED", "PENDING", "FAILED", "REVIEW")))
+        elif state == "upi_review":
+            query = query.where(payment.provider == "manual_upi", payment.status == "PROCESSING",
+                                payment.bank_reference.is_not(None))
         elif state:
             query = query.where(payment.provider == state)
     elif section == "notifications":

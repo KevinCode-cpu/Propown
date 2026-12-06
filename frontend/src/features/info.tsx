@@ -328,10 +328,20 @@ export function PolicyPage({ kind }: { kind: "privacy" | "terms" | "about" | "sa
         <h2>Privacy and contact information</h2>
         <p>
           Public listings use approximate locations and anonymous seller IDs. Contacts are disclosed
-          only to authorized deal participants after both payments. In this demonstration, account
-          and marketplace state is kept in your browser. Use fictional information, not sensitive
-          personal data.
+          only to authorized deal participants after both payments are verified.
         </p>
+        {isDemoMode ? (
+          <p>
+            Demonstration account and marketplace data is stored in your browser. Use fictional
+            information.
+          </p>
+        ) : (
+          <p>
+            For manual UPI payments, Propown stores your submitted bank reference, commission
+            amount, and verification status. Administrators use this information to reconcile
+            payments and refunds.
+          </p>
+        )}
         <h2>Verification and safety</h2>
         <p>
           Never send Aadhaar or government documents, payment credentials or contact details through

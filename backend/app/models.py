@@ -243,11 +243,16 @@ commission_payments = Table(
     Column("provider", String(16), nullable=False),
     Column("order_id", String(64), nullable=False, unique=True),
     Column("payment_id", String(64), unique=True),
+    Column("bank_reference", String(12)),
     Column("amount_paise", BigInteger(), nullable=False),
     Column("status", String(24), nullable=False),
     Column("verified_at", DateTime(timezone=True)),
     CheckConstraint("party IN ('buyer', 'seller')", name="ck_commission_party"),
-    CheckConstraint("provider IN ('local_test', 'razorpay_test', 'razorpay_live')", name="ck_commission_provider"),
+    CheckConstraint("provider IN ('local_test', 'razorpay_test', 'razorpay_live', 'manual_upi')", name="ck_commission_provider"),
+    CheckConstraint(
+        "bank_reference IS NULL OR (provider = 'manual_upi' AND bank_reference ~ '^[0-9]{12}$')",
+        name="ck_commission_bank_reference",
+    ),
     CheckConstraint("amount_paise >= 100", name="ck_commission_gateway_minimum"),
     CheckConstraint(
         "status IN ('PROCESSING', 'FAILED', 'PAID', 'PARTIALLY_REFUNDED', 'REFUNDED')",
@@ -265,7 +270,7 @@ contact_unlocks = Table(
     Column("deal_id", ForeignKey("deals.id"), primary_key=True),
     Column("provider", String(16), nullable=False),
     Column("unlocked_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
-    CheckConstraint("provider IN ('local_test', 'razorpay_test', 'razorpay_live')", name="ck_unlock_provider"),
+    CheckConstraint("provider IN ('local_test', 'razorpay_test', 'razorpay_live', 'manual_upi')", name="ck_unlock_provider"),
 )
 
 payment_webhook_events = Table(

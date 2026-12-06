@@ -63,13 +63,13 @@ def checkout_blocker(
 ) -> str | None:
     if resolution(database, deal.id):
         return "Checkout is closed for this deal."
-    if provider == "disabled":
-        return "Checkout is not configured."
-    if any(row.provider != provider for row in rows.values()):
-        return "This deal uses a different payment provider."
     value = amount_paise(deal)
     if value < 100:
-        return "This commission is below the checkout minimum of ₹1."
+        return "This deal’s commission is below the ₹1 checkout minimum per person."
+    if provider == "disabled":
+        return "Commission payments are unavailable right now."
+    if any(row.provider != provider for row in rows.values()):
+        return "This deal uses a different payment provider."
     if value > 2**53 - 1:
         return "This commission exceeds the checkout amount limit."
     land = listing(database, deal.property_id, lock=lock)
@@ -90,14 +90,20 @@ def overview(
     blocker = 'Checkout is closed for this deal.' if decision and decision.state == 'CANCELLED' else None
     if blocker is None and not open_since and own_status not in refunded:
         blocker = checkout_blocker(database, deal, member, provider, rows)
+    submitted_upi = bool(own and own.provider == "manual_upi" and own_status == "PROCESSING" and own.bank_reference)
     return PaymentOverview(
         provider=provider, party=party,
         buyer_status=rows["buyer"].status if "buyer" in rows else "UNPAID",
         seller_status=rows["seller"].status if "seller" in rows else "UNPAID",
-        can_checkout=not open_since and own_status in ("UNPAID", "PROCESSING", "FAILED") and blocker is None,
+        can_checkout=not open_since and own_status in ("UNPAID", "PROCESSING", "FAILED")
+        and blocker is None and not submitted_upi,
         can_refresh=provider in ("razorpay_test", "razorpay_live") and own is not None
         and own.provider == provider and own_status not in refunded and not open_since,
         checkout_message=blocker, unlocked_at=open_since if all_paid else None,
+        own_bank_reference=own.bank_reference if own and own.provider == "manual_upi" else None,
+        can_submit_upi_reference=provider == "manual_upi" and own is not None
+        and own.provider == provider and (own_status == "FAILED" or (own_status == "PROCESSING" and not own.bank_reference)),
+        has_simulated_payments=any(row.provider == "local_test" for row in rows.values()),
     )
 
 
@@ -117,7 +123,7 @@ def ensure_order(
 
     amount = amount_paise(deal)
     receipt = f"pp{UUID(deal.id).hex}{party[0]}"
-    order_id = gateway.order(receipt, amount).id if gateway else f"order_local{uuid4().hex}"
+    order_id = gateway.order(receipt, amount).id if gateway else f"order_{'upi' if provider == 'manual_upi' else 'local'}{uuid4().hex}"
     row = database.execute(insert(commission_payments).values(
         deal_id=deal.id, party=party, provider=provider, status="PROCESSING",
         order_id=order_id, amount_paise=amount,

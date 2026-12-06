@@ -63,6 +63,7 @@ export interface RecordRow {
   amount_paise?: number;
   order_id?: string;
   payment_id?: string;
+  bank_reference?: string;
   refund_status?: string;
   refund_paise?: number;
   deduction_paise?: number;

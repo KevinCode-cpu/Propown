@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://127.0.0.1:5175", "http://localhost:5175"]
     firebase_project_id: str | None = None
     allow_firebase_emulator: bool = False
-    payment_mode: Literal["disabled", "local_test", "razorpay_test", "razorpay_live"] = "disabled"
+    payment_mode: Literal["disabled", "local_test", "razorpay_test", "razorpay_live", "manual_upi"] = "disabled"
+    upi_payee_id: str | None = None
+    upi_qr_png_base64: SecretStr | None = None
     refund_deadline_days: int | None = Field(default=None, gt=0, le=36500)
     availability_active_days: int = Field(default=30, ge=1, le=3650)
     availability_reserved_days: int = Field(default=7, ge=1, le=3650)

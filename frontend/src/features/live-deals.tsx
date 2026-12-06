@@ -74,18 +74,24 @@ export function LiveDealsPage({ payments = false }: { payments?: boolean }) {
             ) : (
               <AgreedTerms terms={deal} />
             )}
-            <Button variant="outline" asChild>
-              <Link to="/deals/$dealId" params={{ dealId: deal.id }}>
-                {payments ? "Commission details" : "View Deal"}
-              </Link>
-            </Button>
-            {payments && (
+            {payments ? (
               <Button variant="outline" asChild>
                 <Link to="/deals/$dealId/refund" params={{ dealId: deal.id }}>
                   Cancellation and refunds
                 </Link>
               </Button>
+            ) : (
+              <Button variant="outline" asChild>
+                <Link to="/deals/$dealId" params={{ dealId: deal.id }}>
+                  View Deal
+                </Link>
+              </Button>
             )}
+            <Button asChild>
+              <Link to="/deals/$dealId/payment" params={{ dealId: deal.id }}>
+                Commission payment
+              </Link>
+            </Button>
           </article>
         ))}
         {deals.hasNextPage && (

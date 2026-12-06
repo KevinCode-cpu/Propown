@@ -24,7 +24,7 @@ async def lifespan(app: FastAPI):
     tasks = []
     if settings.database_url:
         tasks.append(asyncio.create_task(availability_worker(settings)))
-        if payment_provider(settings) != "disabled":
+        if payment_provider(settings) in ("local_test", "razorpay_live", "razorpay_test"):
             tasks.append(asyncio.create_task(refund_worker(settings)))
     try:
         yield

@@ -138,8 +138,10 @@ export default function PropertyMap({
         <MapContainer {...initialView} scrollWheelZoom={false} doubleClickZoom={!editable}>
           {showTiles && (
             <TileLayer
-              attribution="&copy; OpenStreetMap contributors"
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution={
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              }
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
           )}
           {onCenterChange && <SelectedCenter onChange={onCenterChange} exact={exactCenter} />}

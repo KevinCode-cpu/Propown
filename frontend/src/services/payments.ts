@@ -8,8 +8,8 @@ import type { Boundary, Coordinates } from "./types";
 export type PaymentStatus =
   "UNPAID" | "PROCESSING" | "FAILED" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED";
 
-interface PaymentOverview {
-  provider: "disabled" | "local_test" | "razorpay_test" | "razorpay_live";
+export interface PaymentOverview {
+  provider: "disabled" | "local_test" | "razorpay_test" | "razorpay_live" | "manual_upi";
   party: "buyer" | "seller";
   buyer_status: PaymentStatus;
   seller_status: PaymentStatus;
@@ -17,6 +17,16 @@ interface PaymentOverview {
   can_refresh: boolean;
   checkout_message: string | null;
   unlocked_at: string | null;
+  own_bank_reference: string | null;
+  can_submit_upi_reference: boolean;
+  has_simulated_payments: boolean;
+}
+
+export interface UpiInstructions {
+  payee_id: string;
+  qr_png_base64: string;
+  amount_paise: number;
+  overview: PaymentOverview;
 }
 
 interface DealContact {
@@ -111,6 +121,26 @@ export async function createCheckoutOrder(user: User, id: string) {
     await api.post<CheckoutOrder>(`${dealPath(id)}/payments/order`, undefined, {
       headers: await authorization(user),
     })
+  ).data;
+}
+
+export async function startUpiPayment(user: User, id: string) {
+  return (
+    await api.post<UpiInstructions>(`${dealPath(id)}/payments/upi/start`, undefined, {
+      headers: await authorization(user),
+    })
+  ).data;
+}
+
+export async function submitUpiReference(user: User, id: string, reference: string) {
+  return (
+    await api.post<PaymentOverview>(
+      `${dealPath(id)}/payments/upi/reference`,
+      { reference },
+      {
+        headers: await authorization(user),
+      },
+    )
   ).data;
 }
 

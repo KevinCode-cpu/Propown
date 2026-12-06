@@ -8,7 +8,7 @@ export type RefundAction = "cancel" | "ticket" | "review";
 export interface RefundOverview {
   state: "OPEN" | "AWAITING_OTHER_PARTY" | "REVIEW" | "CANCELLED";
   party: "buyer" | "seller";
-  provider: "disabled" | "local_test" | "razorpay_test" | "razorpay_live";
+  provider: "disabled" | "local_test" | "razorpay_test" | "razorpay_live" | "manual_upi";
   policy: "FULL" | "MUTUAL" | "REVIEW";
   tickets: ("buyer" | "seller")[];
   action: RefundAction | null;

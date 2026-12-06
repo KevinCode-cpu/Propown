@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Provider = Literal["disabled", "local_test", "razorpay_test", "razorpay_live"]
+Provider = Literal["disabled", "local_test", "razorpay_test", "razorpay_live", "manual_upi"]
 Party = Literal["buyer", "seller"]
 PaymentStatus = Literal["UNPAID", "PROCESSING", "FAILED", "PAID", "PARTIALLY_REFUNDED", "REFUNDED"]
 OrderId = Annotated[str, Field(pattern=r"^order_[A-Za-z0-9]{1,55}$")]
@@ -27,6 +27,9 @@ class PaymentOverview(BaseModel):
     can_refresh: bool
     checkout_message: str | None = None
     unlocked_at: datetime | None = None
+    own_bank_reference: str | None = None
+    can_submit_upi_reference: bool = False
+    has_simulated_payments: bool = False
 
 
 class CheckoutOrder(BaseModel):

@@ -1,23 +1,49 @@
+import base64
+import binascii
 import hmac
 import os
 import re
+from functools import lru_cache
+from io import BytesIO
 from typing import Literal
 
 import httpx
 from fastapi import HTTPException
+from PIL import Image
 from pydantic import BaseModel, Field, ValidationError
 
 from ..config import Settings, local_firebase_emulator
 from .schemas import OrderId, PaymentId, Provider
 
 
+@lru_cache(maxsize=4)
+def valid_upi_qr(encoded: str) -> bool:
+    if not 1 <= len(encoded) <= 100_000:
+        return False
+    try:
+        image_bytes = base64.b64decode(encoded, validate=True)
+        with Image.open(BytesIO(image_bytes), formats=["PNG"]) as qr:
+            if not (64 <= qr.width <= 1600 and 64 <= qr.height <= 1600):
+                return False
+            qr.verify()
+    except (OSError, SyntaxError, binascii.Error, Image.DecompressionBombError):
+        return False
+    return True
+
+
 def payment_provider(settings: Settings) -> Provider:
     emulator = os.getenv("FIREBASE_AUTH_EMULATOR_HOST", "")
     project = settings.firebase_project_id or ""
-    if settings.payment_mode == "razorpay_live":
+    if settings.payment_mode in ("razorpay_live", "manual_upi"):
         if emulator or settings.allow_firebase_emulator or not project or project.startswith("demo-"):
             return "disabled"
     elif not local_firebase_emulator(settings, emulator):
+        return "disabled"
+    if settings.payment_mode == "manual_upi" and not (
+        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,126}@[A-Za-z0-9][A-Za-z0-9.-]{0,62}", settings.upi_payee_id or "")
+        and settings.upi_qr_png_base64
+        and valid_upi_qr(settings.upi_qr_png_base64.get_secret_value())
+    ):
         return "disabled"
     prefix = "rzp_live_" if settings.payment_mode == "razorpay_live" else "rzp_test_"
     if settings.payment_mode.startswith("razorpay_") and not (

@@ -115,7 +115,17 @@ export function LiveRefundPage({ id }: { id: string }) {
                 ))}
               </dl>
               {record.provider_ref && (
-                <p className="text-sm break-all">Refund reference · {record.provider_ref}</p>
+                <p className="text-sm break-all">
+                  Refund reference ·{" "}
+                  {data.provider === "manual_upi"
+                    ? record.provider_ref.replace(/^upi_/, "")
+                    : record.provider_ref}
+                </p>
+              )}
+              {data.provider === "manual_upi" && record.status === "QUEUED" && (
+                <p className="subtitle">
+                  An administrator will send the approved UPI refund and record its bank reference.
+                </p>
               )}
             </div>
           )}

@@ -10,13 +10,15 @@ The root [Render Blueprint](../render.yaml) runs a single Docker web service in 
 4. In the Render service's **Environment → Secret Files**, add `firebase-admin.json` using the Firebase Admin SDK credential with permission to look up Firebase users. Render mounts this file as `/etc/secrets/firebase-admin.json`. After saving, rebuild and deploy so the frontend receives the public Firebase configuration. Add a JSON array to `CORS_ORIGINS` only if there are additional approved origins. [Render secret files](https://render.com/docs/configure-environment-variables#secret-files) · [Firebase Admin setup](https://firebase.google.com/docs/admin/setup)
 5. Check `/api/v1/ready`, open **Buy Land**, then verify Google sign-in, a listing photo, and private chat with two accounts. Enable Firebase Phone and SMS billing when phone sign-in is ready. Checkout starts disabled. Enable live Razorpay only after its production account and webhook are ready.
 
-### Google Maps
-
-Enable Maps JavaScript API in a billing-enabled Google Cloud project. Restrict a browser API key to **Maps JavaScript API** and the Propown HTTPS origin (`https://propown.onrender.com`). Set `VITE_GOOGLE_MAPS_API_KEY` under **Propown → Environment** on Render and choose **Save, rebuild, and deploy**. For Compose, set `GOOGLE_MAPS_BROWSER_KEY` before building. Without a key or if Google Maps fails to load, the public catalog uses OpenStreetMap. The Maps API receives approximate public listing areas. The seller boundary editor and the unlocked private map use the existing map components. [Google Maps setup](https://developers.google.com/maps/documentation/javascript/get-api-key) · [Render environment variables](https://render.com/docs/configure-environment-variables)
-
 ### Razorpay UPI
 
 Use an activated merchant account with UPI enabled and automatic capture configured. Razorpay Checkout presents UPI and its available app or QR flow. Test checkout and payment verification with test credentials against a separate development database before enabling live payments. On Render, add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` in **Propown → Environment**, configure the signed webhook events in [Deploy and verify](#deploy-and-verify), and set `PAYMENT_MODE=razorpay_live` when the account is ready. A fresh service defaults to disabled checkout. [Razorpay UPI](https://razorpay.com/docs/payments/payment-methods/upi/)
+
+### Manual UPI
+
+Apply Alembic revision `0014_manual_upi` before deploying. Check that the bank-issued QR opens the intended receiving UPI account. In **Propown → Environment**, set `UPI_PAYEE_ID` to that account and `UPI_QR_PNG_BASE64` to the PNG bytes encoded as a single Base64 line. Use a PNG between 64 and 1,600 pixels in each dimension and keep the encoded value under 100,000 characters. Set `PAYMENT_MODE=manual_upi` to allow collection when an assigned administrator is ready to reconcile transfers.
+
+Each participant opens **My Deals → Commission payment**, pays the displayed amount, and submits the 12-digit bank reference from their UPI app. In **Administration → Payments and refunds → UPI receipts awaiting review**, match the incoming credit, amount, and reference against the bank record before approving it. Propown unlocks contact details once both commissions are verified. For an approved refund, return the money to the original payer through the bank or UPI app and record the outgoing reference from the admin payment record. Avoid switching providers for deals with existing payment records.
 
 ## Docker Compose on Linux
 

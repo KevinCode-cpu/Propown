@@ -13,6 +13,7 @@ from .deployment import database_ready
 from .http_security import RequestProtection
 from .interest.router import router as interest_router
 from .payments.router import router as payments_router
+from .payments.manual_upi import router as manual_upi_router
 from .refunds.router import router as refunds_router
 from .availability.router import router as availability_router
 from .lifespan import lifespan
@@ -50,6 +51,7 @@ app.include_router(chat_router, prefix="/api/v1")
 app.include_router(deal_router, prefix="/api/v1")
 app.include_router(refunds_router, prefix="/api/v1")
 app.include_router(payments_router, prefix="/api/v1")
+app.include_router(manual_upi_router, prefix="/api/v1")
 app.include_router(availability_router, prefix="/api/v1")
 app.include_router(interest_router, prefix="/api/v1")
 app.include_router(chat_socket, prefix="/api/v1")

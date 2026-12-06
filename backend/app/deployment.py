@@ -34,8 +34,8 @@ def validate_production(settings: Settings, database: Connection) -> None:
         raise RuntimeError("Production requires a real Firebase project and disabled emulator support.")
     if not settings.cors_origins or any(not secure_origin(origin) for origin in settings.cors_origins):
         raise RuntimeError("Production requires HTTPS origins in CORS_ORIGINS.")
-    if settings.payment_mode != "disabled" and payment_provider(settings) != "razorpay_live":
-        raise RuntimeError("Production checkout requires a configured live Razorpay account.")
+    if settings.payment_mode != "disabled" and payment_provider(settings) not in ("razorpay_live", "manual_upi"):
+        raise RuntimeError("Production checkout requires a configured live payment method.")
     if settings.photo_storage == "s3" and not settings.photo_s3_bucket:
         raise RuntimeError("Set PHOTO_S3_BUCKET for production photo uploads.")
     if not database_ready(database):
