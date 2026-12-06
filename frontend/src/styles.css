@@ -176,21 +176,12 @@
   gap: 30px;
 }
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   color: var(--primary);
   font-family: var(--font-display);
   font-size: 27px;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-}
-.brand-icon {
-  width: 32px;
-  height: 36px;
-}
-.brand-dot {
-  color: var(--gold);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
 .top-nav {
   display: flex;
@@ -315,17 +306,11 @@
   padding-bottom: 40px;
   text-align: center;
 }
-.home-intro .eyebrow {
-  justify-content: center;
-}
 .home-intro h1 {
   font-size: 56px;
   line-height: 1.1;
   font-weight: 600;
   letter-spacing: -0.028em;
-}
-.home-intro h1 span {
-  color: var(--primary);
 }
 .home-intro p {
   font-size: 15px;
@@ -383,23 +368,6 @@
   margin: 16px 0;
   font-size: 11px;
   color: var(--muted-foreground);
-}
-.trust-line {
-  display: flex;
-  gap: 28px;
-  justify-content: center;
-  margin: 25px 0 2px;
-  font-size: 11px;
-  color: var(--muted-foreground);
-}
-.trust-line span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.trust-line svg {
-  width: 14px;
-  color: var(--primary);
 }
 .section-heading {
   display: flex;
@@ -486,29 +454,10 @@
   background: var(--gold-soft);
 }
 .card-category {
-  position: absolute;
-  left: 12px;
-  top: 12px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  padding: 4px 9px;
-  font-size: 9px;
+  margin-bottom: 5px;
+  color: var(--primary);
+  font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-radius: 4px;
-}
-.sample-photo-label {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  pointer-events: none;
-  border-radius: 4px;
-  background: rgba(20, 29, 22, 0.86);
-  color: white;
-  padding: 4px 8px;
-  font-size: 10px;
-  font-weight: 600;
 }
 .card-save {
   position: absolute;
@@ -592,16 +541,6 @@
   font-size: 9px;
   color: var(--muted-foreground);
 }
-.card-footer span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.card-footer svg {
-  width: 12px;
-  height: 12px;
-  color: var(--primary);
-}
 .commission-band {
   background: var(--accent);
   border-block: 1px solid var(--border);
@@ -612,17 +551,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 25px;
-}
-.commission-icon {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  background: var(--card);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--primary);
-  flex-shrink: 0;
 }
 .commission-copy {
   flex: 1;
@@ -687,10 +615,6 @@
 }
 .site-footer .brand {
   color: inherit;
-}
-.site-footer .brand-icon,
-.site-footer .brand-dot {
-  color: oklch(0.83 0.085 150);
 }
 .footer-brand p {
   color: oklch(0.84 0.024 155);
@@ -886,6 +810,11 @@
   position: absolute;
   bottom: 14px;
   right: 14px;
+}
+.gallery-caption {
+  margin-top: 9px;
+  color: var(--muted-foreground);
+  font-size: 12px;
 }
 .detail-section {
   padding: 25px 0;
@@ -1519,15 +1448,6 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  .trust-line {
-    gap: 12px;
-    font-size: 9px;
-    margin: 20px 0 0;
-    flex-wrap: wrap;
-  }
-  .trust-line span:last-child {
-    display: none;
-  }
   .home-listings {
     padding-top: 25px;
     padding-bottom: 30px;
@@ -1859,7 +1779,7 @@
 .card-footer > span {
   min-width: 0;
 }
-.card-footer > span:last-child {
+.card-footer > span + span {
   text-align: right;
 }
 .property-card {
@@ -2211,9 +2131,6 @@ a {
   .list-view .card-price strong {
     font-size: 23px;
   }
-  .trust-line {
-    font-size: 10px;
-  }
   .location-option {
     line-height: 1.7;
   }
@@ -2247,14 +2164,8 @@ a {
     margin-block: 10px 15px;
     font-size: 13px;
   }
-  .home-intro .eyebrow {
-    margin-bottom: 10px;
-  }
   .home-intro .location-option {
     margin-block: 8px;
-  }
-  .home-intro .trust-line {
-    margin-top: 12px;
   }
   .home-listings {
     padding-top: 22px;
@@ -2286,18 +2197,6 @@ a {
   .home-intro h1 {
     font-size: 34px;
   }
-  .home-intro h1 br {
-    display: none;
-  }
-  .home-intro h1 span::before {
-    content: " ";
-  }
-  .home-intro .eyebrow {
-    margin-bottom: 8px;
-  }
-  .home-intro p br {
-    display: none;
-  }
   .home-intro p {
     margin-block: 8px 12px;
     max-width: 740px;
@@ -2308,9 +2207,6 @@ a {
   }
   .home-intro .search-panel button {
     height: 40px;
-  }
-  .home-intro .trust-line {
-    margin-top: 8px;
   }
 }
 
@@ -2323,10 +2219,6 @@ a {
 @media (max-width: 370px) {
   .brand {
     font-size: 23px;
-    gap: 5px;
-  }
-  .brand-icon {
-    width: 26px;
   }
   .header-actions {
     gap: 3px;

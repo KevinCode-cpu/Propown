@@ -16,17 +16,15 @@ export function CommissionPage() {
     <main className="page-main container">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">Transparent by design</div>
-          <h1>A fair commission. Nothing hidden.</h1>
-          <p className="subtitle">Each party pays just 0.05% of the mutually agreed land value.</p>
+          <h1>Commission and refunds</h1>
+          <p className="subtitle">The buyer and seller each pay 0.05% of the agreed land price.</p>
         </div>
       </div>
       <div className="calculator-layout">
         <div>
-          <h2>See exactly what you’ll pay.</h2>
+          <h2>Calculate the commission</h2>
           <p className="subtitle mb-7">
-            Your land purchase payment stays between you and the other party. This calculator
-            previews the Propown connection fee only.
+            Enter the plot size and the agreed price per unit to estimate your Propown commission.
           </p>
           <div className="form-field">
             <label htmlFor="calc-unit">Measurement unit</label>
@@ -167,9 +165,7 @@ export function HowPage() {
     <main className="page-main container">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">From discovery to direct connection</div>
-          <h1>How Propown works.</h1>
-          <p className="subtitle">A clear journey for both sides of the same deal.</p>
+          <h1>How Propown works</h1>
         </div>
       </div>
       <div className="journey-grid">
@@ -210,10 +206,7 @@ export function HelpPage() {
     <main className="page-main container">
       <div className="page-heading">
         <div>
-          <h1>Help & support.</h1>
-          <p className="subtitle">
-            Questions about listings, payments or a connection? Start here.
-          </p>
+          <h1>Help &amp; support</h1>
         </div>
       </div>
       <div className="calculator-layout">

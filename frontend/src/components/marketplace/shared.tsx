@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUpRight,
-  BadgeCheck,
   Heart,
   ImageIcon,
   MapPin,
@@ -11,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { isSamplePhoto } from "@/services/api";
 import { savedService, useMarketplace } from "@/services/store";
 import { isDemoMode } from "@/services/mode";
 import { compactPrice, convertArea, currency } from "@/services/rules";
@@ -56,22 +56,14 @@ export function PropertyPhoto({
   loading?: "eager" | "lazy";
   className?: string;
 }) {
-  const illustrative = src.startsWith("/sample-plots/");
   return (
-    <>
-      <img
-        className={className}
-        src={src}
-        alt={illustrative ? `AI-generated sample photo for ${title}` : title}
-        loading={loading}
-        decoding="async"
-      />
-      {illustrative && (
-        <span className="sample-photo-label" aria-hidden="true">
-          AI sample photo
-        </span>
-      )}
-    </>
+    <img
+      className={className}
+      src={src}
+      alt={isSamplePhoto(src) ? `Illustrative land image for ${title}` : title}
+      loading={loading}
+      decoding="async"
+    />
   );
 }
 export function SaveButton({ id }: { id: string }) {
@@ -109,6 +101,8 @@ export function PropertyCard({
   const s = useMarketplace();
   const displayUnit = unit ?? s.unit;
   const area = convertArea(p.area, p.unit, displayUnit);
+  const photo = p.photos?.[0];
+  const sample = isSamplePhoto(photo);
   return (
     <article className="property-card">
       <div className="property-media">
@@ -117,16 +111,16 @@ export function PropertyCard({
           params={{ propertyId: p.id }}
           aria-label={`View ${p.title}`}
         >
-          {p.photos?.[0] ? (
-            <PropertyPhoto src={p.photos[0]} title={p.title} loading="lazy" />
+          {photo ? (
+            <PropertyPhoto src={photo} title={p.title} loading="lazy" />
           ) : (
             <PhotoPlaceholder category={p.category} />
           )}
         </Link>
-        <span className="card-category">{p.category}</span>
         {isDemoMode && <SaveButton id={p.id} />}
       </div>
       <div className="card-body">
+        <p className="card-category">{p.category}</p>
         <p className="card-location">
           <MapPin />
           {p.locality}, {p.district}, {p.state}
@@ -158,17 +152,20 @@ export function PropertyCard({
           </div>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/properties/$propertyId" params={{ propertyId: p.id }}>
-              View Details <ArrowUpRight />
+              View details <ArrowUpRight />
             </Link>
           </Button>
         </div>
       </div>
       <div className="card-footer">
-        <span>
-          <BadgeCheck />
-          Anonymous seller
-        </span>
-        <span>Confirmed {p.confirmed}</span>
+        {sample ? (
+          <span>Sample listing</span>
+        ) : (
+          <>
+            <span>Seller details private</span>
+            <span>Availability checked {p.confirmed}</span>
+          </>
+        )}
       </div>
     </article>
   );

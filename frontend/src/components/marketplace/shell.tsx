@@ -19,7 +19,6 @@ import {
   Mail,
   Plus,
   Search,
-  Sprout,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -35,10 +34,7 @@ import { supportEmail, supportEmailHref } from "@/lib/support";
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Propown home">
-      <Sprout className="brand-icon" strokeWidth={2} />
-      <span>
-        propown<span className="brand-dot">.</span>
-      </span>
+      Propown
     </Link>
   );
 }

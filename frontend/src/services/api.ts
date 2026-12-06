@@ -10,6 +10,9 @@ export function publicMediaUrl(path: string) {
   const base = api.defaults.baseURL ?? "";
   return `${base.replace(/\/api\/v1\/?$/, "")}${path}`;
 }
+export function isSamplePhoto(path: string | undefined) {
+  return path?.startsWith("/sample-plots/") ?? false;
+}
 export function openConversationSocket(conversationId: string) {
   const apiUrl = new URL(api.defaults.baseURL ?? "/api/v1", window.location.origin);
   const override = import.meta.env["VITE_WS_BASE_URL"];

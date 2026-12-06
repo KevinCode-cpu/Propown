@@ -2,7 +2,6 @@ import { ClientOnly, Link, useLocation, useNavigate } from "@tanstack/react-rout
 import {
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
   ChevronRight,
   Compass,
   Grid2X2,
@@ -10,6 +9,7 @@ import {
   LocateFixed,
   Map as MapIcon,
   MapPin,
+  Maximize,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -36,6 +36,7 @@ import {
   Dialog,
   act,
 } from "@/components/marketplace/shared";
+import { isSamplePhoto } from "@/services/api";
 import { preferencesService, requestService, savedService, useMarketplace } from "@/services/store";
 import {
   isPropertyNotFound,
@@ -111,20 +112,10 @@ export function HomePage() {
   return (
     <>
       <section className="home-intro container">
-        <div className="eyebrow">
-          <span className="inline-block h-px w-6 bg-primary" />
-          Your land. Your deal. No middlemen.
-          <span className="inline-block h-px w-6 bg-primary" />
-        </div>
-        <h1>
-          Buy and Sell Land.
-          <br />
-          <span>Directly.</span>
-        </h1>
+        <h1>Buy and sell land in India</h1>
         <p>
-          Discover the right land, connect with owners, and take the next step.{" "}
-          <br className="hidden md:block" />
-          No traditional brokers. Just possibilities.
+          Search by location and land type, or list your land and hear directly from interested
+          buyers.
         </p>
         <form
           className="search-panel"
@@ -174,7 +165,7 @@ export function HomePage() {
           </div>
           <Button type="submit" size="lg">
             <Search />
-            Find Land
+            Find land
           </Button>
         </form>
         <div className="field-grid home-location-fields">
@@ -203,34 +194,17 @@ export function HomePage() {
             }
           >
             <LocateFixed />
-            Detect My Location
+            Use my location
           </Button>
           <span>or</span>
           <Link to="/buy">
             Browse without sharing location <ArrowRight className="inline size-3" />
           </Link>
         </div>
-        <div className="trust-line">
-          <span>
-            <ShieldCheck />
-            Direct owner connections
-          </span>
-          <span>
-            <Wallet />
-            Only 0.05% commission
-          </span>
-          <span>
-            <BadgeCheck />
-            Private until you’re ready
-          </span>
-        </div>
       </section>
       <section className="home-listings container">
         <div className="section-heading">
-          <div>
-            <h2>A little land. A lot of possibility.</h2>
-            <p className="subtitle">Explore recent listings. Find land anywhere in India.</p>
-          </div>
+          <h2>Recent listings</h2>
           <Button variant="link" size="sm" asChild>
             <Link to="/buy">
               View all properties <ArrowUpRight />
@@ -260,19 +234,16 @@ export function HomePage() {
           properties.length === 0 && (
             <Empty
               title="No listings in this category"
-              description="Explore another category to discover available land."
+              description="Choose another land type or browse all properties."
             />
           )
         )}
       </section>
       <section className="commission-band">
         <div className="container commission-inner">
-          <div className="commission-icon">
-            <ShieldCheck />
-          </div>
           <div className="commission-copy">
-            <h2>A fair fee. A direct connection.</h2>
-            <p>Pay only when both sides agree. No hidden charges. No traditional broker fees.</p>
+            <h2>Propown commission</h2>
+            <p>Payment is due after both parties confirm the deal.</p>
           </div>
           <div>
             <div className="commission-number">
@@ -282,22 +253,19 @@ export function HomePage() {
           </div>
           <Button variant="outline" asChild>
             <Link to="/commission">
-              See how it works <ArrowRight />
+              Fees and refunds <ArrowRight />
             </Link>
           </Button>
         </div>
       </section>
       <section className="home-bottom container">
         <div className="section-heading">
-          <div>
-            <h2>A clearer path to your next purchase.</h2>
-            <p className="subtitle">Make an informed decision, wherever you find your land.</p>
-          </div>
+          <h2>Before you buy land</h2>
         </div>
         <div className="buyer-guidance-grid">
           <div>
             <ShieldCheck className="text-primary mb-3" />
-            <h3>Check before you commit</h3>
+            <h3>Verify the documents</h3>
             <p className="subtitle text-xs mt-2">
               Verify title documents, land-use permissions and road access with a qualified local
               professional.
@@ -500,9 +468,8 @@ export function BuyPage({ search }: { search: BuySearch }) {
       <div className="container">
         <div className="page-heading">
           <div>
-            <div className="eyebrow">Your next chapter starts here</div>
-            <h1>Explore land.</h1>
-            <p className="subtitle">Direct connections. Clear prices. Land that fits your plans.</p>
+            <h1>Land for sale</h1>
+            <p className="subtitle">Filter listings by location, budget and plot size.</p>
           </div>
         </div>
         <form
@@ -851,6 +818,8 @@ export function PropertyDetails({ id }: { id: string }) {
       </main>
     );
   const area = convertArea(p.area, p.unit, s.unit);
+  const photo = p.photos?.[0];
+  const sample = isSamplePhoto(photo);
   const sent = s.requests.some(
     (r) =>
       r.propertyId === id &&
@@ -877,7 +846,7 @@ export function PropertyDetails({ id }: { id: string }) {
         <div className="page-heading">
           <div>
             <span className="badge mb-3">
-              {p.category} · {p.status}
+              {p.category} · {sample && !isDemoMode ? "Sample listing" : p.status}
             </span>
             <h1>{p.title}</h1>
             <p className="subtitle flex items-center gap-2 text-xs">
@@ -889,21 +858,25 @@ export function PropertyDetails({ id }: { id: string }) {
         <div className="detail-layout">
           <div>
             <div className="detail-gallery">
-              {p.photos?.[0] ? (
-                <PropertyPhoto src={p.photos[0]} title={p.title} />
+              {photo ? (
+                <>
+                  <PropertyPhoto src={photo} title={p.title} />
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="gallery-expand"
+                    aria-label="View image full screen"
+                    title="View image full screen"
+                    onClick={() => setFullscreen(true)}
+                  >
+                    <Maximize />
+                  </Button>
+                </>
               ) : (
                 <PhotoPlaceholder category={p.category} large />
               )}
-              <Button
-                variant="outline"
-                className="gallery-expand"
-                aria-label="Expand property photograph"
-                onClick={() => setFullscreen(true)}
-              >
-                <MapIcon size={15} />
-                Full screen
-              </Button>
             </div>
+            {sample && <p className="gallery-caption">Illustrative image for a sample listing.</p>}
             <section className="detail-section">
               <h3>About this land</h3>
               <p>{p.description}</p>
@@ -1044,14 +1017,8 @@ export function PropertyDetails({ id }: { id: string }) {
       {fullscreen && (
         <div className="dialog-overlay" onClick={() => setFullscreen(false)}>
           <div className="fullscreen-placeholder relative">
-            {p.photos?.[0] ? (
-              <PropertyPhoto
-                src={p.photos[0]}
-                title={p.title}
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <PhotoPlaceholder category={p.category} large />
+            {photo && (
+              <PropertyPhoto src={photo} title={p.title} className="h-full w-full object-contain" />
             )}
             <Button
               variant="outline"
