@@ -28,6 +28,7 @@ COPY backend/alembic.ini ./
 COPY backend/migrations ./migrations
 COPY backend/app ./app
 COPY deploy/Caddyfile.render deploy/start-render.sh /app/
+COPY deploy/supabase-ca.crt /app/supabase-ca.crt
 USER 10001:1000
 EXPOSE 10000
 CMD ["bash", "/app/start-render.sh"]
