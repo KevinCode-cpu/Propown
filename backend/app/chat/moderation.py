@@ -221,13 +221,16 @@ def _number_content(normalized: str, history: list[str]) -> bool:
     return False
 
 
-def contains_contact(text: str, recent: Iterable[str] = (), *, profile_name: str = "") -> bool:
+def contains_contact(
+    text: str, recent: Iterable[str] = (), *, profile_name: str = "", include_context: bool = True,
+) -> bool:
     # Recent messages here are from this sender, newest first.
     escaped = decode_escapes(text)
     normalized = _normalize(escaped)
     history = [_normalize(decode_escapes(message)) for message in recent]
     profile_words = _words(_normalize(profile_name))
-    if has_reference(normalized) or has_context(normalized, profile_words, _words) or _number_content(normalized, history):
+    if (has_reference(normalized) or (include_context and has_context(normalized, profile_words, _words))
+            or _number_content(normalized, history)):
         return True
 
     # Join only short neighboring fragments for email, links and handoffs.
@@ -240,7 +243,8 @@ def contains_contact(text: str, recent: Iterable[str] = (), *, profile_name: str
         previous_text = f"{previous}\n{previous_text}" if previous_text else previous
         if has_reference(combined) and not has_reference(previous_text):
             return True
-        if has_context(combined, profile_words, _words) and not has_context(previous_text, profile_words, _words):
+        if (include_context and has_context(combined, profile_words, _words)
+                and not has_context(previous_text, profile_words, _words)):
             return True
 
     cues = _words(" ".join([normalized, *history[:1]]))
@@ -250,7 +254,8 @@ def contains_contact(text: str, recent: Iterable[str] = (), *, profile_name: str
         if payload is None:
             return True
         candidate = _normalize(decode_escapes(payload))
-        if has_reference(candidate) or has_context(candidate, profile_words, _words) or _number_content(candidate, []):
+        if (has_reference(candidate) or (include_context and has_context(candidate, profile_words, _words))
+                or _number_content(candidate, [])):
             return True
     return False
 

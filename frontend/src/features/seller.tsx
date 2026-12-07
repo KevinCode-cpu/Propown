@@ -1,7 +1,7 @@
 import { ClientOnly, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, ImagePlus, Trash2, ArrowUp, Star } from "lucide-react";
-import { lazy, Suspense, useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Dialog, Empty, SafetyNotice } from "@/components/marketplace/shared";
@@ -21,6 +21,7 @@ import {
   type SellerPhoto,
 } from "@/services/seller";
 import { isPropertyNotFound } from "@/services/catalog";
+import { listingContactIssue } from "@/services/listing-contact";
 const PropertyMap = lazy(() => import("@/components/marketplace/map"));
 const basic = z.object({
   title: z.string().min(8, "Add a descriptive title of at least 8 characters."),
@@ -122,6 +123,7 @@ function ListingForm({
     features: existing?.features.join(", ") ?? "",
   });
   const [checks, setChecks] = useState<boolean[]>([false, false, false, false]);
+  const contactIssue = useMemo(() => listingContactIssue(draft), [draft]);
   const [boundary, setBoundary] = useState<Boundary | null>(initialBoundary);
   const onBoundary = useCallback((b: Boundary | null) => setBoundary(b), []);
   const [photos, setPhotos] = useState<SellerPhoto[]>(initialPhotos);
@@ -148,6 +150,7 @@ function ListingForm({
     setDraft((d) => ({ ...d, [key]: value }));
   }
   function next() {
+    if (contactIssue?.step === step) return;
     if (step === 0) {
       const v = basic.safeParse(draft);
       if (!v.success) {
@@ -200,6 +203,11 @@ function ListingForm({
   }
   async function save(status: "Draft" | "Available") {
     if (saving || uploading) return;
+    if (contactIssue) {
+      setPublishing(false);
+      setStep(contactIssue.step);
+      return;
+    }
     setSaving(true);
     try {
       const property: Omit<Property, "id" | "owner" | "published" | "confirmed" | "distance"> = {
@@ -285,12 +293,18 @@ function ListingForm({
             </div>
             <div className="panel">
               <h3>{titles[step]}</h3>
+              {contactIssue?.step === step && (
+                <p className="form-error mt-3" role="alert">
+                  {contactIssue.message}
+                </p>
+              )}
               {step === 0 && (
                 <>
                   <div className="form-field">
                     <label htmlFor="listing-title">Property title</label>
                     <input
                       id="listing-title"
+                      maxLength={160}
                       value={draft.title}
                       onChange={(e) => set("title", e.target.value)}
                       placeholder="Residential plot in Ramgarh"
@@ -313,6 +327,7 @@ function ListingForm({
                       <label htmlFor="listing-road">Road accessibility</label>
                       <input
                         id="listing-road"
+                        maxLength={160}
                         value={draft.road}
                         onChange={(e) => set("road", e.target.value)}
                         placeholder="20 ft approach road"
@@ -323,6 +338,7 @@ function ListingForm({
                     <label htmlFor="listing-description">Property description</label>
                     <textarea
                       id="listing-description"
+                      maxLength={4000}
                       value={draft.description}
                       onChange={(e) => set("description", e.target.value)}
                     />
@@ -406,6 +422,7 @@ function ListingForm({
                       <label htmlFor="listing-locality">Locality</label>
                       <input
                         id="listing-locality"
+                        maxLength={120}
                         value={draft.locality}
                         onChange={(e) => set("locality", e.target.value)}
                       />
@@ -597,7 +614,10 @@ function ListingForm({
                     </Button>
                   )}
                   {step < 5 ? (
-                    <Button disabled={saving || uploading} onClick={next}>
+                    <Button
+                      disabled={saving || uploading || contactIssue?.step === step}
+                      onClick={next}
+                    >
                       Next Step <ArrowRight />
                     </Button>
                   ) : (

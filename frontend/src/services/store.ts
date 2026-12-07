@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { emptyMarketplace, seedState, withDemoSamplePhoto } from "./mock";
 import { isDemoMode } from "./mode";
 import { contactHistoryAgeMs, contactHistoryLimit, containsContact } from "./contact-moderation";
+import { listingContactIssue } from "./listing-contact";
 import type {
   Boundary,
   MockState,
@@ -230,6 +231,8 @@ export const propertyService = {
       }
       if (property.status !== "Draft" && property.status !== "Available")
         throw new Error("Choose Save Draft or Publish Property.");
+      const contactIssue = listingContactIssue(property);
+      if (contactIssue) throw new Error(contactIssue.message);
       if (property.status === "Available") validatePublication(property, options);
       const published =
         existing?.published || (property.status === "Available" ? new Date().toISOString() : "");

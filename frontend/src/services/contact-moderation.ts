@@ -207,14 +207,19 @@ function numberContent(normalized: string, history: string[]) {
   return false;
 }
 
-export function containsContact(text: string, recent: string[] = [], profileName = "") {
+export function containsContact(
+  text: string,
+  recent: string[] = [],
+  profileName = "",
+  { includeContext = true } = {},
+) {
   const escaped = decodeEscapes(text);
   const normalized = normalize(escaped);
   const history = recent.map((message) => normalize(decodeEscapes(message)));
   const profileWords = wordsOnly(normalize(profileName));
   if (
     hasReference(normalized) ||
-    hasContext(normalized, profileWords, wordsOnly) ||
+    (includeContext && hasContext(normalized, profileWords, wordsOnly)) ||
     numberContent(normalized, history)
   )
     return true;
@@ -228,6 +233,7 @@ export function containsContact(text: string, recent: string[] = [], profileName
     previousText = previousText ? `${previous}\n${previousText}` : previous;
     if (hasReference(combined) && !hasReference(previousText)) return true;
     if (
+      includeContext &&
       hasContext(combined, profileWords, wordsOnly) &&
       !hasContext(previousText, profileWords, wordsOnly)
     )
@@ -241,7 +247,7 @@ export function containsContact(text: string, recent: string[] = [], profileName
     const candidate = normalize(decodeEscapes(payload));
     if (
       hasReference(candidate) ||
-      hasContext(candidate, profileWords, wordsOnly) ||
+      (includeContext && hasContext(candidate, profileWords, wordsOnly)) ||
       numberContent(candidate, [])
     )
       return true;

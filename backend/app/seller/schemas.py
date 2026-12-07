@@ -1,18 +1,13 @@
-import re
-import unicodedata
 from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..catalog.schemas import PublicProperty, Unit
+from ..chat.moderation import contains_contact
 
 Latitude = Annotated[float, Field(ge=-90, le=90)]
 Longitude = Annotated[float, Field(ge=-180, le=180)]
-ContactPattern = re.compile(
-    r"\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|(?:\d[\s().+-]*){10}|https?://|www\.",
-    re.IGNORECASE,
-)
 
 
 class Boundary(BaseModel):
@@ -50,6 +45,20 @@ class ListingInput(BaseModel):
 
     @model_validator(mode="after")
     def validate_publication(self) -> "ListingInput":
+        fields = {
+            "the property title": self.title,
+            "road accessibility": self.road,
+            "the property description": self.description,
+            "additional features": ", ".join(self.features),
+            "the state": self.state,
+            "the district": self.district,
+            "the locality": self.locality,
+        }
+        for label, value in fields.items():
+            if contains_contact(value, include_context=False):
+                raise ValueError(f"Remove phone numbers, contact details and web links from {label}.")
+        if contains_contact("\n".join(fields.values()), include_context=False):
+            raise ValueError("Remove contact details or web links split across listing fields.")
         if self.status == "Draft":
             return self
         if len(self.title) < 8 or len(self.description) < 20:
@@ -58,13 +67,6 @@ class ListingInput(BaseModel):
             raise ValueError("Complete and confirm the listing location.")
         if not self.declarations_accepted:
             raise ValueError("Complete all ownership declarations.")
-        for value in (self.title, self.description, self.road, self.locality, self.district, self.state, *self.features):
-            normalized = "".join(
-                char for char in unicodedata.normalize("NFKC", value)
-                if unicodedata.category(char) != "Cf"
-            )
-            if ContactPattern.search(normalized):
-                raise ValueError("Remove contact details and web links from the listing.")
         return self
 
 
