@@ -20,6 +20,14 @@ Apply Alembic revision `0014_manual_upi` before deploying. Check that the bank-i
 
 Each participant opens **My Deals → Commission payment**, pays the displayed amount, and submits the 12-digit bank reference from their UPI app. In **Administration → Payments and refunds → UPI receipts awaiting review**, match the incoming credit, amount, and reference against the bank record before approving it. Propown unlocks contact details once both commissions are verified. For an approved refund, return the money to the original payer through the bank or UPI app and record the outgoing reference from the admin payment record. Avoid switching providers for deals with existing payment records.
 
+## Vercel frontend
+
+Import the same GitHub repository in Vercel and set the project root to `frontend`. Enable **Include source files outside of the Root Directory** because the frontend imports the shared contact-moderation rules from `backend`. Use `main` as the Vercel production branch and attach the chosen public domain to the Production environment so future `main` builds update the same URL. [Vercel monorepo settings](https://vercel.com/docs/monorepos/monorepo-faq) · [Vercel and GitHub](https://vercel.com/docs/git/vercel-for-github)
+
+Set `VITE_API_BASE_URL=https://propown.onrender.com/api/v1`, `VITE_USE_MOCK_API=false`, and the four public `VITE_FIREBASE_*` web app settings in Vercel's Production environment. The API URL also supplies the WebSocket host for chat. Keep the Firebase Admin credential, database connection string, and payment secrets on Render.
+
+Once Vercel assigns the public domain, add that exact hostname in Firebase Authentication's **Authorized domains**. On Render, set `CORS_ORIGINS` to a JSON list containing the existing published origin and the new verified Vercel origin, then deploy. Use the same exact origins for HTTPS API requests and chat. To publish backend changes after a push, set the Render service's **Auto-Deploy** to **On Commit** for `main`. Apply any required Supabase migration before pushing a backend change that needs it. [Firebase authorized domains](https://firebase.google.com/docs/auth/web/google-signin) · [Render automatic deploys](https://render.com/docs/deploys#automatic-deploys)
+
 ## Docker Compose on Linux
 
 The Compose stack runs on a Linux host with Docker Engine and the Compose plugin. Caddy terminates HTTPS and routes the TanStack Start frontend, FastAPI, and chat WebSockets under one hostname. Supabase hosts PostgreSQL and PostGIS. The migration job uses the Supabase owner URL. The API connects using the restricted `propown_app` role.
