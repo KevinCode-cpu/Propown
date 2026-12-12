@@ -10,6 +10,8 @@ This Lovable template uses TanStack Router, not React Router DOM. File-based rou
 
 ## Demonstration mode
 
+The [hosted ProPown demo](https://propown-0.vercel.app/) uses sample data stored in your browser and simulates payments.
+
 Set `VITE_USE_MOCK_API=true` in the Vite development environment to opt in. Demonstration mode simulates authentication, negotiation, payments and support. It stores fictional data under `propown-demo-v1` in this browser. Clear that browser-storage key to reset the demonstration.
 
 Sign in with **Demo Buyer** or **Demo Seller** on `/login`. These represent two separate fictional people. Each individual account can buy and sell; Buying/Selling dashboard tabs do not create separate registrations. The top-right account menu switches between the two demonstration participants.
