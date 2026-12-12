@@ -24,6 +24,10 @@ Each participant opens **My Deals → Commission payment**, pays the displayed a
 
 Import the same GitHub repository in Vercel and set the project root to `frontend`. Enable **Include source files outside of the Root Directory** because the frontend imports the shared contact-moderation rules from `backend`. Use `main` as the Vercel production branch and attach the chosen public domain to the Production environment so future `main` builds update the same URL. [Vercel monorepo settings](https://vercel.com/docs/monorepos/monorepo-faq) · [Vercel and GitHub](https://vercel.com/docs/git/vercel-for-github)
 
+For the non-commercial demo, set `VITE_HOSTED_DEMO=true` in the Vercel project's environment. Leave the live API and Firebase settings unset. The demo uses fictional accounts and listings saved in the visitor's browser, and payments only simulate outcomes. Keep this variable off on the live Render service.
+
+### Live Vercel frontend
+
 Set `VITE_API_BASE_URL=https://propown.onrender.com/api/v1`, `VITE_USE_MOCK_API=false`, and the four public `VITE_FIREBASE_*` web app settings in Vercel's Production environment. The API URL also supplies the WebSocket host for chat. Keep the Firebase Admin credential, database connection string, and payment secrets on Render.
 
 Once Vercel assigns the public domain, add that exact hostname in Firebase Authentication's **Authorized domains**. On Render, set `CORS_ORIGINS` to a JSON list containing the existing published origin and the new verified Vercel origin, then deploy. Use the same exact origins for HTTPS API requests and chat. To publish backend changes after a push, set the Render service's **Auto-Deploy** to **On Commit** for `main`. Apply any required Supabase migration before pushing a backend change that needs it. [Firebase authorized domains](https://firebase.google.com/docs/auth/web/google-signin) · [Render automatic deploys](https://render.com/docs/deploys#automatic-deploys)
