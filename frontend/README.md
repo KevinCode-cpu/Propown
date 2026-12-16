@@ -6,7 +6,7 @@ An Indian land marketplace frontend built with React 19, TypeScript, TanStack St
 
 Follow the [FastAPI and PostgreSQL setup](../backend/README.md), install frontend dependencies with `bun install`, then run `bun run dev`. Run tests with `bunx vitest run --maxWorkers=2`.
 
-This Lovable template uses TanStack Router, not React Router DOM. File-based routes support dedicated pages, direct URLs and browser navigation.
+TanStack Router uses file-based routes for dedicated pages, direct URLs and browser navigation.
 
 ## Demonstration mode
 

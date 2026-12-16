@@ -78,7 +78,7 @@ The remaining physical and legal transaction takes place independently between t
 - Lucide React — icons.
 - Recharts — dashboard visualizations.
 
-The frontend may initially be generated using Lovable. Inspect the existing frontend before making changes. Preserve working components and integrate the backend without unnecessarily rebuilding the UI.
+Inspect the existing frontend before making changes. Preserve working components and integrate the backend without unnecessarily rebuilding the UI.
 
 ### Backend
 
