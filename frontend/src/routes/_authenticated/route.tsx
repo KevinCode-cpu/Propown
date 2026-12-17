@@ -1,6 +1,6 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { store } from "@/services/store";
-import { isDemoMode } from "@/services/mode";
+import { createFileRoute, Navigate, Outlet, redirect, useLocation } from "@tanstack/react-router";
+import { authService, store, useMarketplace } from "@/services/store";
+import { isDemoMode, isHostedGoogleLogin } from "@/services/mode";
 import { accountQuery, apiError } from "@/services/accounts";
 import { signedInUser } from "@/services/firebase-auth";
 import { isAxiosError } from "axios";
@@ -32,8 +32,18 @@ export const Route = createFileRoute("/_authenticated")({
       }
       return;
     }
-    store.hydrate();
+    if (isHostedGoogleLogin) {
+      authService.syncHostedUser(await signedInUser());
+    } else {
+      store.hydrate();
+    }
     if (!store.get().session) throw redirect({ to: "/login", search: { redirect: location.href } });
   },
-  component: Outlet,
+  component: isHostedGoogleLogin ? HostedAccountOutlet : Outlet,
 });
+
+function HostedAccountOutlet() {
+  const { session } = useMarketplace();
+  const href = useLocation({ select: (location) => location.href });
+  return session ? <Outlet /> : <Navigate to="/login" search={{ redirect: href }} replace />;
+}

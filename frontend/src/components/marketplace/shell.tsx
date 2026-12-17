@@ -25,13 +25,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { authService, preferencesService, store, useMarketplace } from "@/services/store";
 import { units } from "@/services/rules";
-import { isDemoMode } from "@/services/mode";
+import { isDemoMode, isHostedGoogleLogin } from "@/services/mode";
 import { indiaLocations } from "@/data/india-locations";
 import { toast, Toaster } from "sonner";
 import { signOutAccount, useAccount, usePhoneUser } from "@/services/accounts";
 import { useChatUnread } from "@/services/chat";
 import { useUnreadInterest } from "@/services/interest";
 import { supportEmail, supportEmailHref } from "@/lib/support";
+const accountStart = isDemoMode && !isHostedGoogleLogin ? "/dashboard" : "/my-listings";
+
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Propown home">
@@ -139,15 +141,19 @@ export function Shell({ children }: { children: ReactNode }) {
     store.hydrate();
   }, []);
   async function logout() {
-    if (isDemoMode) {
+    if (isDemoMode && !isHostedGoogleLogin) {
       authService.logout();
     } else {
       try {
         await signOutAccount();
-        queryClient.removeQueries({ queryKey: ["account"] });
-        queryClient.removeQueries({ queryKey: ["seller"] });
-        queryClient.removeQueries({ queryKey: ["interest"] });
-        queryClient.removeQueries({ queryKey: ["chat"] });
+        if (isHostedGoogleLogin) {
+          authService.syncHostedUser(null);
+        } else {
+          queryClient.removeQueries({ queryKey: ["account"] });
+          queryClient.removeQueries({ queryKey: ["seller"] });
+          queryClient.removeQueries({ queryKey: ["interest"] });
+          queryClient.removeQueries({ queryKey: ["chat"] });
+        }
       } catch {
         toast.error("Sign-out failed. Try again.");
         return;
@@ -156,7 +162,7 @@ export function Shell({ children }: { children: ReactNode }) {
     setMenu(false);
     void navigate({
       to: "/login",
-      search: { redirect: isDemoMode ? "/dashboard" : "/my-listings" },
+      search: { redirect: accountStart },
       replace: true,
     });
   }
@@ -201,7 +207,11 @@ export function Shell({ children }: { children: ReactNode }) {
                   aria-expanded={menu}
                   onClick={() => setMenu(!menu)}
                 >
-                  {s.session.perspective === "buyer" ? "Buyer" : "Seller"}
+                  {isHostedGoogleLogin
+                    ? "Account"
+                    : s.session.perspective === "buyer"
+                      ? "Buyer"
+                      : "Seller"}
                   <ChevronDown />
                 </Button>
               </>
@@ -251,10 +261,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ) : (
               <>
                 <Button variant="ghost" size="sm" asChild>
-                  <Link
-                    to="/login"
-                    search={{ redirect: isDemoMode ? "/dashboard" : "/my-listings" }}
-                  >
+                  <Link to="/login" search={{ redirect: accountStart }}>
                     Login
                   </Link>
                 </Button>
@@ -283,7 +290,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <span className="account-monogram">{s.session.profile.name.slice(0, 1)}</span>
                   <div>
                     <strong>{s.session.profile.name}</strong>
-                    <small>Demonstration account</small>
+                    {!isHostedGoogleLogin && <small>Demonstration account</small>}
                   </div>
                 </div>
               )}
@@ -312,8 +319,12 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Link to="/sell" onClick={() => setMenu(false)}>
                     Sell Land
                   </Link>
-                  {!isDemoMode && (
-                    <Link to="/login" onClick={() => setMenu(false)}>
+                  {(isHostedGoogleLogin || !isDemoMode) && (
+                    <Link
+                      to="/login"
+                      search={{ redirect: accountStart }}
+                      onClick={() => setMenu(false)}
+                    >
                       Login
                     </Link>
                   )}
@@ -325,7 +336,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </Link>
                 </>
               )}
-              {s.session && (
+              {s.session && !isHostedGoogleLogin && (
                 <>
                   <div className="divider-label">Development account switch</div>
                   <div className="actions mt-3">
@@ -350,11 +361,13 @@ export function Shell({ children }: { children: ReactNode }) {
                       Demo Seller
                     </Button>
                   </div>
-                  <Button variant="ghost" className="mt-3 w-full" onClick={logout}>
-                    <LogOut />
-                    Logout
-                  </Button>
                 </>
+              )}
+              {s.session && (
+                <Button variant="ghost" className="mt-3 w-full" onClick={logout}>
+                  <LogOut />
+                  Logout
+                </Button>
               )}
             </div>
           )}

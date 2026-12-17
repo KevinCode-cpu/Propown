@@ -12,15 +12,15 @@ import {
   type ConfirmationResult,
   type User,
 } from "firebase/auth";
-import { isDemoMode } from "./mode";
+import { isDemoMode, isHostedGoogleLogin } from "./mode";
 
-export const firebaseWebConfig = {
+const firebaseWebConfig = {
   apiKey: import.meta.env["VITE_FIREBASE_API_KEY"],
   authDomain: import.meta.env["VITE_FIREBASE_AUTH_DOMAIN"],
   projectId: import.meta.env["VITE_FIREBASE_PROJECT_ID"],
   appId: import.meta.env["VITE_FIREBASE_APP_ID"],
 };
-export const firebaseWebConfigured = Boolean(
+const firebaseWebConfigured = Boolean(
   firebaseWebConfig.apiKey &&
   firebaseWebConfig.authDomain &&
   firebaseWebConfig.projectId &&
@@ -34,6 +34,7 @@ export const phoneAuthConfigured =
   firebaseWebConfigured &&
   (!emulator || /^http:\/\/(127\.0\.0\.1|localhost):\d{1,5}\/?$/.test(emulator));
 export const isPhoneEmulated = phoneAuthConfigured && Boolean(emulator);
+export const hostedGoogleConfigured = isHostedGoogleLogin && firebaseWebConfigured;
 
 export function localVerificationCodesUrl(): URL | undefined {
   if (
@@ -76,7 +77,19 @@ export function phoneAuth() {
   return auth;
 }
 
-export async function signInWithGoogle(user?: User, auth = phoneAuth()): Promise<User> {
+let hostedAuth: Auth | undefined;
+export function appAuth() {
+  if (!isHostedGoogleLogin) return phoneAuth();
+  if (typeof window === "undefined" || !hostedGoogleConfigured) return null;
+  if (!hostedAuth) {
+    hostedAuth = getAuth(initializeApp(firebaseWebConfig, "propown-hosted-login"));
+    hostedAuth.useDeviceLanguage();
+  }
+  return hostedAuth;
+}
+
+export async function signInWithGoogle(user?: User): Promise<User> {
+  const auth = appAuth();
   if (!auth) throw new Error("Firebase sign-in is unavailable.");
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
@@ -133,7 +146,7 @@ export function signInError(failure: unknown, fallback: string): string {
 }
 
 export async function signedInUser(): Promise<User | null> {
-  const instance = phoneAuth();
+  const instance = appAuth();
   await instance?.authStateReady();
   return instance?.currentUser ?? null;
 }

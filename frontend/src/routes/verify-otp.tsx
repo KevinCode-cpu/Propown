@@ -1,9 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { LoginPage, authSearch } from "@/features/auth";
 import { pageHead } from "@/lib/metadata";
-import { isDemoMode } from "@/services/mode";
+import { isDemoMode, isHostedGoogleLogin } from "@/services/mode";
 export const Route = createFileRoute("/verify-otp")({
-  beforeLoad: () => {
+  beforeLoad: ({ search }) => {
+    if (isHostedGoogleLogin) throw redirect({ to: "/login", search });
     if (!isDemoMode) throw redirect({ to: "/login" });
   },
   validateSearch: authSearch,

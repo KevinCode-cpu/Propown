@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
+import type { User } from "firebase/auth";
 import { emptyMarketplace, seedState, withDemoSamplePhoto } from "./mock";
-import { isDemoMode } from "./mode";
+import { isDemoMode, isHostedGoogleLogin } from "./mode";
 import { contactHistoryAgeMs, contactHistoryLimit, containsContact } from "./contact-moderation";
 import { listingContactIssue } from "./listing-contact";
 import type {
@@ -30,7 +31,8 @@ function update(fn: (next: MockState) => void, requirePersistence = false) {
   fn(next);
   if (isDemoMode && typeof window !== "undefined") {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      const stored = isHostedGoogleLogin ? { ...next, session: null } : next;
+      window.localStorage.setItem(storageKey, JSON.stringify(stored));
     } catch {
       if (requirePersistence) {
         throw new Error(
@@ -65,6 +67,7 @@ export const store = {
         if (Array.isArray(parsed.properties) && Array.isArray(parsed.deals)) {
           state = {
             ...parsed,
+            session: isHostedGoogleLogin ? state.session : parsed.session,
             properties: parsed.properties.map(withDemoSamplePhoto),
             notices: (parsed.notices ?? []).filter((item) => item.recipient),
           };
@@ -137,6 +140,29 @@ function validatePublication(property: ListingInput, options: ListingOptions) {
   if (!options.declarationsAccepted) throw new Error("Complete all ownership declarations.");
 }
 export const authService = {
+  syncHostedUser: (user: Pick<User, "uid" | "displayName"> | null) => {
+    store.hydrate();
+    if (!user) {
+      if (state.session) authService.logout();
+      return;
+    }
+    const id = `firebase:${user.uid}`;
+    if (state.session?.id === id) return;
+    update((s) => {
+      s.session = {
+        id,
+        perspective: "buyer",
+        profile: s.profiles?.[id] ?? {
+          name: user.displayName?.trim() || "Propown member",
+          mobile: "",
+          district: "",
+          state: "",
+          locality: "",
+          unit: s.unit,
+        },
+      };
+    });
+  },
   login: (perspective: Perspective, mobile = "9999999999") =>
     update((s) => {
       const id = perspective === "buyer" ? "buyer-2056" : "seller-1024";

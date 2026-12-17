@@ -1,34 +1,22 @@
-import { initializeApp } from "firebase/app";
-import { getAuth, onAuthStateChanged, signOut, type Auth, type User } from "firebase/auth";
+import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
+import { Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  firebaseWebConfig,
-  firebaseWebConfigured,
-  signInError,
-  signInWithGoogle,
-} from "@/services/firebase-auth";
+import { hostedGoogleConfigured, signInError, signInWithGoogle } from "@/services/firebase-auth";
+import { useMarketplace } from "@/services/store";
 
-export function HostedGoogleLogin() {
-  const [session, setSession] = useState<{ auth: Auth; user: User | null }>();
+export function HostedGoogleLogin({ redirect = "/my-listings" }: { redirect?: string }) {
+  const { session } = useMarketplace();
+  const hydrated = useHydrated();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!firebaseWebConfigured) return;
-
-    // This page owns its Firebase session. The hosted marketplace uses its own sample data.
-    const auth = getAuth(initializeApp(firebaseWebConfig, "propown-hosted-login"));
-    auth.useDeviceLanguage();
-    return onAuthStateChanged(auth, (user) => setSession({ auth, user }));
-  }, []);
-
   async function continueWithGoogle() {
-    if (!session) return;
     setBusy(true);
     setError("");
     try {
-      await signInWithGoogle(undefined, session.auth);
+      await signInWithGoogle();
     } catch (failure) {
       setError(signInError(failure, "Google sign-in could not be completed. Try again."));
     } finally {
@@ -36,81 +24,60 @@ export function HostedGoogleLogin() {
     }
   }
 
-  async function signOutFromGoogle() {
+  useEffect(() => {
     if (!session) return;
-    setBusy(true);
-    setError("");
-    try {
-      await signOut(session.auth);
-    } catch {
-      setError("Could not sign out. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
+    const url = new URL(redirect, window.location.origin);
+    const destination =
+      url.origin === window.location.origin &&
+      !/^\/(login|register|verify-otp)(?:\/|$)/i.test(url.pathname)
+        ? redirect
+        : "/my-listings";
+    void navigate({ href: destination, replace: true });
+  }, [navigate, redirect, session]);
+
+  if (session) return null;
 
   return (
     <main className="page-main container">
       <div className="auth-container">
-        <section className="panel space-y-5" aria-labelledby="hosted-login-title">
-          <h1 id="hosted-login-title">Sign in to ProPown</h1>
-          {session?.user ? (
-            <>
-              <p className="subtitle" role="status">
-                Signed in with Google.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="w-full"
-                disabled={busy}
-                onClick={signOutFromGoogle}
-              >
-                Sign out
-              </Button>
-            </>
-          ) : (
-            <>
-              <div>
-                <label htmlFor="hosted-mobile">Mobile number</label>
-                <div className="flex gap-2">
-                  <span className="phone-prefix">+91</span>
-                  <input
-                    id="hosted-mobile"
-                    type="tel"
-                    disabled
-                    aria-describedby="hosted-mobile-note"
-                    className="disabled:bg-muted"
-                  />
-                </div>
-                <p id="hosted-mobile-note" className="subtitle mt-2 text-xs">
-                  SMS sign-in is unavailable.
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="google-auth-button w-full"
-                disabled={!session || busy}
-                onClick={continueWithGoogle}
-              >
-                <img src="/google-g.png" width={18} height={18} alt="" />
-                Continue with Google
-              </Button>
-              {!firebaseWebConfigured && (
-                <p className="form-error" role="alert">
-                  Google sign-in is temporarily unavailable.
-                </p>
-              )}
-            </>
-          )}
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
+        <section className="panel" aria-labelledby="hosted-login-title">
+          <div className="auth-icon">
+            <Phone />
+          </div>
+          <h1 id="hosted-login-title">Welcome back.</h1>
+          <p className="subtitle mb-6">Sign in with Google to access your Propown account.</p>
+          <Button
+            type="button"
+            className="google-auth-button w-full mb-5"
+            variant="outline"
+            disabled={busy || !hydrated || !hostedGoogleConfigured}
+            onClick={() => void continueWithGoogle()}
+          >
+            <img src="/google-g.png" width={18} height={18} alt="" />
+            Continue with Google
+          </Button>
+          <label htmlFor="hosted-mobile">Mobile number</label>
+          <div className="flex gap-2">
+            <span className="phone-prefix">+91</span>
+            <input
+              id="hosted-mobile"
+              type="tel"
+              disabled
+              aria-describedby="hosted-mobile-note"
+              className="disabled:bg-muted"
+            />
+          </div>
+          <p id="hosted-mobile-note" className="subtitle text-xs mt-4">
+            SMS sign-in is unavailable.
+          </p>
+          {(!hostedGoogleConfigured || error) && (
+            <p className="form-error mt-3" role="alert">
+              {error || "Google sign-in is temporarily unavailable."}
             </p>
           )}
+          <Button variant="link" asChild className="w-full mt-4">
+            <Link to="/buy">Browse land</Link>
+          </Button>
         </section>
       </div>
     </main>

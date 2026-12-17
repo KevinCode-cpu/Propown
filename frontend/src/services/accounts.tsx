@@ -3,7 +3,9 @@ import { isAxiosError } from "axios";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "./api";
-import { phoneAuth } from "./firebase-auth";
+import { appAuth } from "./firebase-auth";
+import { isHostedGoogleLogin } from "./mode";
+import { authService } from "./store";
 import type { Profile } from "./types";
 
 export interface AccountProfile extends Omit<Profile, "mobile"> {
@@ -20,8 +22,9 @@ const UserContext = createContext<User | null>(null);
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
-    const auth = phoneAuth();
-    return auth ? onAuthStateChanged(auth, setUser) : undefined;
+    const auth = appAuth();
+    if (!auth) return;
+    return onAuthStateChanged(auth, isHostedGoogleLogin ? authService.syncHostedUser : setUser);
   }, []);
   return <UserContext.Provider value={user}>{children}</UserContext.Provider>;
 }
@@ -55,7 +58,7 @@ export async function updateProfile(user: User, profile: Omit<Profile, "mobile">
 }
 
 export async function signOutAccount() {
-  const auth = phoneAuth();
+  const auth = appAuth();
   if (auth) await signOut(auth);
 }
 
