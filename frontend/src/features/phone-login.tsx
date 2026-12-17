@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useHydrated, useNavigate } from "@tanstack/react-router";
+import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import type { ConfirmationResult, User } from "firebase/auth";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { accountQuery, apiError, usePhoneUser } from "@/services/accounts";
@@ -15,7 +15,6 @@ import {
   signInWithGoogle,
   type PhoneRequest,
 } from "@/services/firebase-auth";
-import { AuthCard, GoogleSignInLabel } from "./auth-card";
 
 export function PhoneLogin({
   registerMode = false,
@@ -49,7 +48,7 @@ export function PhoneLogin({
     }
   }
 
-  async function continueWithGoogle() {
+  async function useGoogle() {
     setBusy(true);
     setError("");
     try {
@@ -80,7 +79,7 @@ export function PhoneLogin({
       setCodeFilled(Boolean(testCode));
       setConfirmation(next);
     } catch (failure) {
-      setError(signInError(failure, "We couldn’t send a code. You can sign in with Google."));
+      setError(signInError(failure, "We couldn’t send an OTP. Check your number and try again."));
     } finally {
       request.current?.cancel();
       request.current = undefined;
@@ -106,7 +105,7 @@ export function PhoneLogin({
           setConfirmation(undefined);
           setCode("");
           setCodeFilled(false);
-          setError("The code expired. Request a new code.");
+          setError("The code expired. Request a new OTP.");
           break;
         default:
           setError(apiError(error, "Your sign-in could not be completed. Try again."));
@@ -117,123 +116,134 @@ export function PhoneLogin({
   }
 
   return (
-    <AuthCard registerMode={registerMode}>
-      {!phoneAuthConfigured ? (
-        <p className="auth-note">Sign-in is temporarily unavailable.</p>
-      ) : user ? (
-        <Button type="button" size="lg" disabled={busy} onClick={() => void verifyCode()}>
-          Continue to your account <ArrowRight />
-        </Button>
-      ) : (
-        <>
-          <div>
-            {isPhoneEmulated && (
-              <p className="auth-note mb-4">Local Firebase testing. No SMS is sent.</p>
-            )}
-            {confirmation ? (
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void verifyCode();
-                }}
-              >
-                <label htmlFor="live-otp">Verification code</label>
-                <input
-                  id="live-otp"
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  required
-                />
-                {codeFilled && (
-                  <p className="subtitle mt-2 text-xs" role="status">
-                    The local test code is filled in. Select Verify code to sign in.
-                  </p>
-                )}
-                {localCodePage && (
-                  <p className="subtitle mt-2 text-xs">
-                    <a
-                      className="text-primary underline"
-                      href={localCodePage}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open the local test code page
-                    </a>
-                  </p>
-                )}
+    <main className="page-main container">
+      <div className="auth-container">
+        <div className="panel">
+          <div className="auth-icon">
+            <Phone />
+          </div>
+          <h1>{registerMode ? "Join Propown." : "Welcome back."}</h1>
+          <p className="subtitle mb-6">Sign in with Google or your Indian mobile number.</p>
+          {!phoneAuthConfigured ? (
+            <p className="notice">Sign-in will be available when Firebase is configured.</p>
+          ) : (
+            <>
+              {isPhoneEmulated && (
+                <p className="notice mb-5">Local Firebase testing. No SMS is sent.</p>
+              )}
+              {!user && (
                 <Button
-                  type="submit"
-                  className="w-full mt-4"
-                  disabled={busy || !/^\d{6}$/.test(code)}
+                  className="google-auth-button w-full mb-5"
+                  variant="outline"
+                  disabled={busy || !hydrated}
+                  onClick={() => void useGoogle()}
                 >
-                  Verify code <ArrowRight />
+                  <img src="/google-g.png" width={18} height={18} alt="" />
+                  Continue with Google
                 </Button>
-                <Button
-                  type="button"
-                  variant="link"
-                  className="w-full"
-                  disabled={busy}
-                  onClick={() => {
-                    setConfirmation(undefined);
-                    setCode("");
-                    setCodeFilled(false);
-                    setError("");
+              )}
+              {user ? (
+                <Button className="w-full" disabled={busy} onClick={() => void verifyCode()}>
+                  Continue to your account <ArrowRight />
+                </Button>
+              ) : confirmation ? (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void verifyCode();
                   }}
                 >
-                  Use another number or request a new code
-                </Button>
-              </form>
-            ) : (
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void sendCode();
-                }}
-              >
-                <label htmlFor="live-mobile">Mobile number</label>
-                <div className="flex gap-2">
-                  <span className="phone-prefix">+91</span>
+                  <label htmlFor="live-otp">Verification code</label>
                   <input
-                    id="live-mobile"
-                    type="tel"
+                    id="live-otp"
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
                     inputMode="numeric"
-                    maxLength={10}
-                    autoComplete="tel-national"
-                    value={mobile}
-                    onChange={(event) => setMobile(event.target.value)}
+                    autoComplete="one-time-code"
+                    maxLength={6}
                     required
                   />
-                </div>
-                <Button type="submit" className="w-full mt-4" disabled={busy || !hydrated}>
-                  Send verification code <ArrowRight />
-                </Button>
-              </form>
-            )}
-            <div ref={container} />
-          </div>
-          <span className="auth-divider" aria-hidden="true">
-            or
-          </span>
-          <Button
-            type="button"
-            className="google-auth-button"
-            variant="outline"
-            size="lg"
-            disabled={busy || !hydrated}
-            onClick={() => void continueWithGoogle()}
-          >
-            <GoogleSignInLabel />
+                  {codeFilled && (
+                    <p className="subtitle mt-2 text-xs" role="status">
+                      The local test code is filled in. Click Verify OTP to sign in.
+                    </p>
+                  )}
+                  {localCodePage && (
+                    <p className="subtitle mt-2 text-xs">
+                      <a
+                        className="text-primary underline"
+                        href={localCodePage}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open the local test code page
+                      </a>
+                    </p>
+                  )}
+                  <Button
+                    type="submit"
+                    className="w-full mt-4"
+                    disabled={busy || !/^\d{6}$/.test(code)}
+                  >
+                    Verify OTP <ArrowRight />
+                  </Button>
+                  <Button
+                    variant="link"
+                    className="w-full"
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirmation(undefined);
+                      setCode("");
+                      setCodeFilled(false);
+                      setError("");
+                    }}
+                  >
+                    Use another number or request a new code
+                  </Button>
+                </form>
+              ) : (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void sendCode();
+                  }}
+                >
+                  <label htmlFor="live-mobile">Mobile number</label>
+                  <div className="flex gap-2">
+                    <span className="phone-prefix">+91</span>
+                    <input
+                      id="live-mobile"
+                      type="tel"
+                      maxLength={10}
+                      autoComplete="tel-national"
+                      value={mobile}
+                      onChange={(event) => setMobile(event.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" className="w-full mt-4" disabled={busy || !hydrated}>
+                    Send OTP <ArrowRight />
+                  </Button>
+                  <p className="subtitle text-xs mt-4">
+                    {isPhoneEmulated
+                      ? "Use a fictional 10-digit mobile number to request a test code."
+                      : "Firebase verifies your number. Standard SMS rates may apply."}
+                  </p>
+                </form>
+              )}
+              <div ref={container} />
+              {error && (
+                <p className="form-error mt-3" role="alert">
+                  {error}
+                </p>
+              )}
+            </>
+          )}
+          <Button variant="link" asChild className="w-full mt-4">
+            <Link to="/buy">Browse land</Link>
           </Button>
-        </>
-      )}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-    </AuthCard>
+        </div>
+      </div>
+    </main>
   );
 }

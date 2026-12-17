@@ -3,7 +3,6 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  redirect,
   useRouter,
   HeadContent,
   Scripts,
@@ -14,9 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportRuntimeError } from "../lib/runtime-error-reporting";
 import { Shell } from "@/components/marketplace/shell";
-import { SignInOnly } from "@/features/sign-in-only";
 import { AccountProvider } from "@/services/accounts";
-import { isSignInOnly } from "@/services/mode";
 
 function NotFoundComponent() {
   return (
@@ -79,11 +76,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: ({ location }) => {
-    if (isSignInOnly && location.pathname !== "/" && location.pathname !== "/login") {
-      throw redirect({ to: "/login", replace: true });
-    }
-  },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -145,13 +137,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  if (isSignInOnly) {
-    return (
-      <AccountProvider>
-        <SignInOnly />
-      </AccountProvider>
-    );
-  }
 
   return (
     <QueryClientProvider client={queryClient}>

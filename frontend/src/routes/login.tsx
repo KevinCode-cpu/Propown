@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LoginPage } from "@/features/auth";
-import { authSearch } from "@/lib/auth-search";
+import { LoginPage, authSearch } from "@/features/auth";
 import { pageHead } from "@/lib/metadata";
 export const Route = createFileRoute("/login")({
   validateSearch: authSearch,
