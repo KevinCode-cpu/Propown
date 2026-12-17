@@ -55,7 +55,7 @@ import {
   type BuySearch,
   type RangeField,
 } from "@/services/catalog-filters";
-import { isDemoMode } from "@/services/mode";
+import { commissionCheckoutPaused, isDemoMode } from "@/services/mode";
 import { categories, commission, convertArea, currency, discover, units } from "@/services/rules";
 import { toast } from "sonner";
 import { ReportCase } from "./report-case";
@@ -241,25 +241,27 @@ export function HomePage() {
           )
         )}
       </section>
-      <section className="commission-band">
-        <div className="container commission-inner">
-          <div className="commission-copy">
-            <h2>Propown commission</h2>
-            <p>Payment is due after both parties confirm the deal.</p>
-          </div>
-          <div>
-            <div className="commission-number">
-              0.05<span className="text-2xl">%</span>
+      {!commissionCheckoutPaused && (
+        <section className="commission-band">
+          <div className="container commission-inner">
+            <div className="commission-copy">
+              <h2>Propown commission</h2>
+              <p>Payment is due after both parties confirm the deal.</p>
             </div>
-            <p className="text-[10px] text-muted-foreground">of agreed value, per party</p>
+            <div>
+              <div className="commission-number">
+                0.05<span className="text-2xl">%</span>
+              </div>
+              <p className="text-[10px] text-muted-foreground">of agreed value, per party</p>
+            </div>
+            <Button variant="outline" asChild>
+              <Link to="/commission">
+                Fees and refunds <ArrowRight />
+              </Link>
+            </Button>
           </div>
-          <Button variant="outline" asChild>
-            <Link to="/commission">
-              Fees and refunds <ArrowRight />
-            </Link>
-          </Button>
-        </div>
-      </section>
+        </section>
+      )}
       <section className="home-bottom container">
         <div className="section-heading">
           <h2>Before you buy land</h2>
@@ -282,14 +284,17 @@ export function HomePage() {
             <Wallet className="text-primary mb-3" />
             <h3>Know your total cost</h3>
             <p className="subtitle text-xs mt-2">
-              Plan for the agreed price, state-specific stamp duty, registration charges and each
-              party’s 0.05% commission.
+              {commissionCheckoutPaused
+                ? "Plan for the agreed price, state-specific stamp duty and registration charges."
+                : "Plan for the agreed price, state-specific stamp duty, registration charges and each party’s 0.05% commission."}
             </p>
-            <Button variant="link" className="px-0 mt-2" asChild>
-              <Link to="/commission">
-                Calculate commission <ArrowUpRight />
-              </Link>
-            </Button>
+            {!commissionCheckoutPaused && (
+              <Button variant="link" className="px-0 mt-2" asChild>
+                <Link to="/commission">
+                  Calculate commission <ArrowUpRight />
+                </Link>
+              </Button>
+            )}
           </div>
           <div>
             <MapPin className="text-primary mb-3" />
@@ -961,14 +966,17 @@ export function PropertyDetails({ id }: { id: string }) {
                   Regional conversion is not configured for {s.unit}; showing the original unit.
                 </p>
               )}
-              <div className="notice mb-5">
-                <Wallet />
-                <span>
-                  Estimated fee:{" "}
-                  <strong>{currency(commission(p.area * p.pricePerUnit))} per party</strong>.<br />
-                  Final commission uses the mutually agreed price.
-                </span>
-              </div>
+              {!commissionCheckoutPaused && (
+                <div className="notice mb-5">
+                  <Wallet />
+                  <span>
+                    Estimated fee:{" "}
+                    <strong>{currency(commission(p.area * p.pricePerUnit))} per party</strong>.
+                    <br />
+                    Final commission uses the mutually agreed price.
+                  </span>
+                </div>
+              )}
               {isDemoMode ? (
                 <>
                   <Button

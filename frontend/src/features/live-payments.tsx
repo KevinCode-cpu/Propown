@@ -6,6 +6,7 @@ import { Empty } from "@/components/marketplace/shared";
 import { AccountLayout } from "@/components/marketplace/shell";
 import { Button } from "@/components/ui/button";
 import { apiError, usePhoneUser } from "@/services/accounts";
+import { commissionCheckoutPaused } from "@/services/mode";
 import {
   createCheckoutOrder,
   loadCheckout,
@@ -155,6 +156,7 @@ export function LiveDealPayments({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const status = query.data;
+  const canCheckout = !commissionCheckoutPaused && status?.can_checkout;
 
   async function run(action: "pay" | "refresh") {
     if (busy || !status) return;
@@ -187,6 +189,14 @@ export function LiveDealPayments({
       await query.refetch();
       setBusy(false);
     }
+  }
+
+  if (
+    commissionCheckoutPaused &&
+    status?.buyer_status === "UNPAID" &&
+    status.seller_status === "UNPAID"
+  ) {
+    return <p className="subtitle">Commission collection is paused. Continue in Propown chat.</p>;
   }
 
   return (
@@ -233,11 +243,16 @@ export function LiveDealPayments({
           )}
           {status.checkout_message && <p className="subtitle">{status.checkout_message}</p>}
           {status.provider === "manual_upi" && (
-            <ManualUpiPayment user={user} id={id} commission={commission} status={status} />
+            <ManualUpiPayment
+              user={user}
+              id={id}
+              commission={commission}
+              status={{ ...status, can_checkout: Boolean(canCheckout) }}
+            />
           )}
-          {status.provider !== "manual_upi" && (status.can_checkout || status.can_refresh) && (
+          {status.provider !== "manual_upi" && (canCheckout || status.can_refresh) && (
             <div className="actions">
-              {status.can_checkout && (
+              {canCheckout && (
                 <Button disabled={busy} onClick={() => void run("pay")}>
                   {status.provider === "local_test"
                     ? "Simulate Test Payment"
@@ -253,7 +268,7 @@ export function LiveDealPayments({
               )}
             </div>
           )}
-          {status.provider === "local_test" && status.can_checkout && (
+          {status.provider === "local_test" && canCheckout && (
             <p className="text-xs text-muted-foreground">
               Local simulation. No money is collected.
             </p>
@@ -311,7 +326,11 @@ export function LiveDealContact({ id }: { id: string }) {
       {payment.data && !unlocked && (
         <Empty
           title="Contact details are locked"
-          description="Both commissions must be verified before you can see personal contact details."
+          description={
+            commissionCheckoutPaused
+              ? "You can continue the conversation in Propown chat."
+              : "Both commissions must be verified before you can see personal contact details."
+          }
         />
       )}
       {contact && (

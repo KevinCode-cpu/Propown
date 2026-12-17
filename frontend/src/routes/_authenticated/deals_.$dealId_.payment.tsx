@@ -2,12 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DealPage } from "@/features/deals";
 import { LiveDealPage } from "@/features/live-deals";
 import { pageHead } from "@/lib/metadata";
-import { isDemoMode } from "@/services/mode";
+import { commissionCheckoutPaused, isDemoMode } from "@/services/mode";
 export const Route = createFileRoute("/_authenticated/deals_/$dealId_/payment")({
   head: () =>
     pageHead(
-      "Commission Payment",
-      "Review and pay the platform commission for your confirmed Propown deal.",
+      commissionCheckoutPaused ? "Commission History" : "Commission Payment",
+      commissionCheckoutPaused
+        ? "Review past commission payments for your confirmed Propown deal."
+        : "Review and pay the platform commission for your confirmed Propown deal.",
     ),
   component: Page,
 });

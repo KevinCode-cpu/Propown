@@ -16,7 +16,7 @@ from ..config import Settings, get_settings
 from ..refunds.worker import reconcile_event
 from ..models import commission_payments, deals, interest_requests, conversations, payment_webhook_events
 from . import repository
-from .gateway import ProviderPayment, Razorpay, payment_provider, valid_signature
+from .gateway import ProviderPayment, Razorpay, payment_provider, require_checkout, valid_signature
 from .schemas import CheckoutOrder, CheckoutVerification, DealContact, OrderId, PaymentId, PaymentOverview
 
 router = APIRouter(tags=["Commission payments"], dependencies=[Depends(private_response)])
@@ -26,11 +26,15 @@ PaymentSettings = Annotated[Settings, Depends(get_settings)]
 @router.get("/deals/{deal_id}/payments")
 def payment_status(deal_id: UUID, account: CompletedAccount, database: Database, settings: PaymentSettings) -> PaymentOverview:
     deal, member = repository.participant_deal(database, account.id, str(deal_id))
-    return repository.overview(database, deal, member, repository.party_for(member, account.id), payment_provider(settings))
+    return repository.overview(
+        database, deal, member, repository.party_for(member, account.id), payment_provider(settings),
+        checkout_paused=settings.commission_checkout_paused,
+    )
 
 
 @router.post("/deals/{deal_id}/payments/order")
 def make_order(deal_id: UUID, account: CompletedAccount, database: Database, settings: PaymentSettings) -> CheckoutOrder:
+    require_checkout(settings)
     deal, member = repository.participant_deal(database, account.id, str(deal_id), lock=True)
     gateway = Razorpay(settings)
     payment = repository.ensure_order(
@@ -77,6 +81,7 @@ def refresh(deal_id: UUID, account: CompletedAccount, database: Database, settin
 def simulate(deal_id: UUID, account: CompletedAccount, database: Database, settings: PaymentSettings) -> PaymentOverview:
     if payment_provider(settings) != "local_test":
         raise HTTPException(404, "Local test checkout is unavailable.")
+    require_checkout(settings)
     deal, member = repository.participant_deal(database, account.id, str(deal_id), lock=True)
     party = repository.party_for(member, account.id)
     row = repository.payment_rows(database, deal.id).get(party)

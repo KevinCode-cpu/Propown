@@ -80,6 +80,7 @@ def checkout_blocker(
 
 def overview(
     database: Connection, deal: RowMapping, member: RowMapping, party: Party, provider: Provider,
+    *, checkout_paused: bool = False,
 ) -> PaymentOverview:
     rows = payment_rows(database, deal.id)
     decision = resolution(database, deal.id)
@@ -89,7 +90,9 @@ def overview(
     own_status = own.status if own else "UNPAID"
     blocker = 'Checkout is closed for this deal.' if decision and decision.state == 'CANCELLED' else None
     if blocker is None and not open_since and own_status not in refunded:
-        blocker = checkout_blocker(database, deal, member, provider, rows)
+        blocker = "Propown commission checkout is paused." if checkout_paused else checkout_blocker(
+            database, deal, member, provider, rows,
+        )
     submitted_upi = bool(own and own.provider == "manual_upi" and own_status == "PROCESSING" and own.bank_reference)
     return PaymentOverview(
         provider=provider, party=party,

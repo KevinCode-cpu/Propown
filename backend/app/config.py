@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     firebase_project_id: str | None = None
     allow_firebase_emulator: bool = False
     payment_mode: Literal["disabled", "local_test", "razorpay_test", "razorpay_live", "manual_upi"] = "disabled"
+    commission_checkout_paused: bool = False
     upi_payee_id: str | None = None
     upi_qr_png_base64: SecretStr | None = None
     refund_deadline_days: int | None = Field(default=None, gt=0, le=36500)

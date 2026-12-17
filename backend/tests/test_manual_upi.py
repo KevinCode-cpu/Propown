@@ -5,12 +5,13 @@ from io import BytesIO
 import pytest
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
+from fastapi import HTTPException
 from PIL import Image
 from pydantic import SecretStr
 from sqlalchemy import text
 
 from app.config import Settings
-from app.payments.gateway import payment_provider
+from app.payments.gateway import payment_provider, require_checkout
 from test_admin import add_admin
 from test_seller import payment_deal, preview
 
@@ -39,6 +40,15 @@ def test_manual_upi_requires_receiving_account_and_png(monkeypatch):
     settings.upi_payee_id = "propown-test@bank"
     settings.upi_qr_png_base64 = SecretStr("bm90IGFuIGltYWdl")
     assert payment_provider(settings) == "disabled"
+
+
+def test_commission_pause_preserves_the_provider_for_existing_payments(monkeypatch):
+    settings = Settings(commission_checkout_paused=True)
+    manual_mode(settings, monkeypatch)
+    with pytest.raises(HTTPException) as error:
+        require_checkout(settings)
+    assert error.value.status_code == 409
+    assert payment_provider(settings) == "manual_upi"
 
 
 @pytest.fixture
@@ -85,6 +95,11 @@ def test_manual_upi_both_participants_must_be_verified(upi_deal):
     assert status["own_bank_reference"] is None and "payee_id" not in status
     assert client.post(f"{base}/start").status_code == 200
     assert client.post(f"{base}/reference", json=body).status_code == 200
+
+    settings.commission_checkout_paused = True
+    assert client.post(f"{base}/start").status_code == 409
+    assert client.post(f"{deal_url}/payments/order").status_code == 409
+    assert client.get(f"{deal_url}/payments").json()["can_checkout"] is False
 
     identity["phone"] = admin
     assert len(client.get("/api/v1/admin/records/payments?state=upi_review").json()["items"]) == 2

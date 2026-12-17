@@ -25,7 +25,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { authService, preferencesService, store, useMarketplace } from "@/services/store";
 import { units } from "@/services/rules";
-import { isDemoMode, isHostedGoogleLogin } from "@/services/mode";
+import { commissionCheckoutPaused, isDemoMode, isHostedGoogleLogin } from "@/services/mode";
 import { indiaLocations } from "@/data/india-locations";
 import { toast, Toaster } from "sonner";
 import { signOutAccount, useAccount, usePhoneUser } from "@/services/accounts";
@@ -175,7 +175,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link to="/buy">Buy Land</Link>
             <Link to="/sell">Sell Land</Link>
             <Link to="/how-it-works">How It Works</Link>
-            <Link to="/commission">Fair Commission</Link>
+            {!commissionCheckoutPaused && <Link to="/commission">Fair Commission</Link>}
           </nav>
           <div className="header-actions" ref={menuToggleRef}>
             {s.session ? (
@@ -331,9 +331,11 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Link to="/how-it-works" onClick={() => setMenu(false)}>
                     How It Works
                   </Link>
-                  <Link to="/commission" onClick={() => setMenu(false)}>
-                    Fair Commission
-                  </Link>
+                  {!commissionCheckoutPaused && (
+                    <Link to="/commission" onClick={() => setMenu(false)}>
+                      Fair Commission
+                    </Link>
+                  )}
                 </>
               )}
               {s.session && !isHostedGoogleLogin && (
@@ -436,7 +438,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </nav>
             <nav className="footer-links" aria-label="Resources">
               <h2>Resources</h2>
-              <Link to="/commission">Commission and refunds</Link>
+              {!commissionCheckoutPaused && <Link to="/commission">Commission and refunds</Link>}
               <Link to="/safety">Safety guidelines</Link>
               <Link to="/help">Help &amp; Support</Link>
             </nav>

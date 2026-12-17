@@ -16,6 +16,11 @@ from ..config import Settings, local_firebase_emulator
 from .schemas import OrderId, PaymentId, Provider
 
 
+def require_checkout(settings: Settings) -> None:
+    if settings.commission_checkout_paused:
+        raise HTTPException(409, "Propown commission checkout is paused.")
+
+
 @lru_cache(maxsize=4)
 def valid_upi_qr(encoded: str) -> bool:
     if not 1 <= len(encoded) <= 100_000:

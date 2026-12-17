@@ -5,13 +5,28 @@ import { Button } from "@/components/ui/button";
 import { SafetyNotice, act } from "@/components/marketplace/shared";
 import { commission, currency, units } from "@/services/rules";
 import { supportService, useMarketplace } from "@/services/store";
-import { isDemoMode } from "@/services/mode";
+import { commissionCheckoutPaused, isDemoMode } from "@/services/mode";
 import { supportEmail, supportEmailHref } from "@/lib/support";
 export function CommissionPage() {
   const [area, setArea] = useState(20);
   const [price, setPrice] = useState(100000);
   const value = area * price;
   const fee = commission(value);
+  if (commissionCheckoutPaused) {
+    return (
+      <main className="page-main container">
+        <div className="page-heading">
+          <div>
+            <h1>Commission and refunds</h1>
+            <p className="subtitle">Propown is currently pausing commission collection.</p>
+          </div>
+        </div>
+        <Button variant="outline" asChild>
+          <Link to="/help">Get help with a previous payment</Link>
+        </Button>
+      </main>
+    );
+  }
   return (
     <main className="page-main container">
       <div className="page-heading">
@@ -145,8 +160,9 @@ export function HowPage() {
     "Send an interest request",
     "Communicate anonymously",
     "Negotiate and mutually confirm the price",
-    "Pay 0.05% commission",
-    "Unlock contacts after both parties pay",
+    ...(commissionCheckoutPaused
+      ? ["Keep in touch through Propown chat"]
+      : ["Pay 0.05% commission", "Unlock contacts after both parties pay"]),
     "Inspect, verify and purchase independently",
   ];
   const seller = [
@@ -157,8 +173,9 @@ export function HowPage() {
     "Receive buyer interest requests",
     "Negotiate the land price",
     "Explicitly confirm the deal",
-    "Pay 0.05% commission",
-    "Connect directly and arrange inspection",
+    ...(commissionCheckoutPaused
+      ? ["Keep in touch through Propown chat"]
+      : ["Pay 0.05% commission", "Connect directly and arrange inspection"]),
     "Update availability after the transaction",
   ];
   return (
@@ -219,7 +236,9 @@ export function HelpPage() {
             ],
             [
               "When do contacts unlock?",
-              "After both parties confirm the same deal and both commission payments are verified.",
+              commissionCheckoutPaused
+                ? "Use Propown chat to stay in touch. Contact details already unlocked remain available in My Deals."
+                : "After both parties confirm the same deal and both commission payments are verified.",
             ],
             [
               "What if only I request a refund?",
@@ -363,9 +382,9 @@ export function PolicyPage({ kind }: { kind: "privacy" | "terms" | "about" | "sa
         </p>
         <h2>Fees and refunds</h2>
         <p>
-          Each party pays 0.05% of the agreed value. One-party payment cancellation before unlocking
-          receives a full refund. After both payments and unlocking, mutual tickets are required and
-          10% of commission is deducted.
+          {commissionCheckoutPaused
+            ? "Commission collection is paused. The refund policy still applies to any commission already paid."
+            : "Each party pays 0.05% of the agreed value. One-party payment cancellation before unlocking receives a full refund. After both payments and unlocking, mutual tickets are required and 10% of commission is deducted."}
         </p>
         <Button variant="outline" asChild>
           <Link to="/help">

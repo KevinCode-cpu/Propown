@@ -3,6 +3,7 @@ import { AccountLayout } from "@/components/marketplace/shell";
 import { Empty } from "@/components/marketplace/shared";
 import { Button } from "@/components/ui/button";
 import { apiError, usePhoneUser } from "@/services/accounts";
+import { commissionCheckoutPaused } from "@/services/mode";
 import {
   dealCurrency,
   displayArea,
@@ -69,7 +70,7 @@ export function LiveDealsPage({ payments = false }: { payments?: boolean }) {
           <article className="panel space-y-3" key={deal.id}>
             <h2 className="font-semibold">{deal.property_title}</h2>
             {deal.resolution && <p className="badge">{resolutionLabels[deal.resolution]}</p>}
-            {payments ? (
+            {payments && !commissionCheckoutPaused ? (
               <p>Your commission · {dealCurrency(deal.commission_per_party)}</p>
             ) : (
               <AgreedTerms terms={deal} />
@@ -87,11 +88,13 @@ export function LiveDealsPage({ payments = false }: { payments?: boolean }) {
                 </Link>
               </Button>
             )}
-            <Button asChild>
-              <Link to="/deals/$dealId/payment" params={{ dealId: deal.id }}>
-                Commission payment
-              </Link>
-            </Button>
+            {!commissionCheckoutPaused && (
+              <Button asChild>
+                <Link to="/deals/$dealId/payment" params={{ dealId: deal.id }}>
+                  Commission payment
+                </Link>
+              </Button>
+            )}
           </article>
         ))}
         {deals.hasNextPage && (
@@ -147,20 +150,22 @@ export function LiveDealPage({ id }: { id: string }) {
               ? `${deal.unit} as listed in ${deal.district}, ${deal.state}. No square metre conversion was applied.`
               : `1 ${deal.unit} = ${displayArea(deal.square_metres_per_unit)} m²`}
           </p>
-          <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <div>
-              <dt>Buyer commission</dt>
-              <dd>{dealCurrency(deal.commission_per_party)}</dd>
-            </div>
-            <div>
-              <dt>Seller commission</dt>
-              <dd>{dealCurrency(deal.commission_per_party)}</dd>
-            </div>
-            <div>
-              <dt>Combined commission</dt>
-              <dd>{dealCurrency(deal.combined_commission)}</dd>
-            </div>
-          </dl>
+          {!commissionCheckoutPaused && (
+            <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <div>
+                <dt>Buyer commission</dt>
+                <dd>{dealCurrency(deal.commission_per_party)}</dd>
+              </div>
+              <div>
+                <dt>Seller commission</dt>
+                <dd>{dealCurrency(deal.commission_per_party)}</dd>
+              </div>
+              <div>
+                <dt>Combined commission</dt>
+                <dd>{dealCurrency(deal.combined_commission)}</dd>
+              </div>
+            </dl>
+          )}
           {user && (
             <LiveDealPayments
               key={`${user.uid}:${deal.id}`}

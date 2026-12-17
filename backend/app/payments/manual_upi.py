@@ -13,7 +13,7 @@ from ..models import commission_payments, commission_refunds, conversations, dea
 from ..refunds.ledger import enqueue, resolution
 from ..refunds.worker import save_result
 from . import repository
-from .gateway import payment_provider
+from .gateway import payment_provider, require_checkout
 from .router import PaymentSettings
 from .schemas import Party, PaymentOverview
 
@@ -50,6 +50,7 @@ def require_upi(settings: PaymentSettings) -> None:
 
 @router.post("/deals/{deal_id}/payments/upi/start")
 def start(deal_id: UUID, account: CompletedAccount, database: Database, settings: PaymentSettings) -> UpiInstructions:
+    require_checkout(settings)
     require_upi(settings)
     deal, member = repository.participant_deal(database, account.id, str(deal_id), lock=True)
     party = repository.party_for(member, account.id)
