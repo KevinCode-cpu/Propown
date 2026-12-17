@@ -10,8 +10,6 @@ TanStack Router uses file-based routes for dedicated pages, direct URLs and brow
 
 ## Demonstration mode
 
-The [hosted ProPown demo](https://propown-0.vercel.app/) uses sample data stored in your browser and simulates payments.
-
 Set `VITE_USE_MOCK_API=true` in the Vite development environment to opt in. Demonstration mode simulates authentication, negotiation, payments and support. It stores fictional data under `propown-demo-v1` in this browser. Clear that browser-storage key to reset the demonstration.
 
 Select **Try the demo** on `/login` to start as **Demo Buyer**. Use the top-right account menu to switch to **Demo Seller**. Each fictional account can buy and sell.

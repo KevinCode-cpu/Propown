@@ -934,7 +934,6 @@
   font-size: 13px;
   text-align: center;
 }
-.auth-mobile summary,
 .auth-back-link {
   display: flex;
   align-items: center;
@@ -946,24 +945,24 @@
   font-weight: 600;
   cursor: pointer;
 }
-.auth-mobile summary {
-  list-style: none;
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted-foreground);
+  font-size: 13px;
 }
-.auth-mobile summary::-webkit-details-marker {
-  display: none;
-}
-.auth-mobile[open] summary svg {
-  transform: rotate(180deg);
-}
-.auth-mobile-form {
-  padding-top: 10px;
+.auth-divider::before,
+.auth-divider::after {
+  flex: 1;
+  border-top: 1px solid var(--border);
+  content: "";
 }
 .auth-back-link {
   margin-top: 20px;
   border-top: 1px solid var(--border);
   padding-top: 12px;
 }
-.auth-mobile summary:hover,
 .auth-back-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;

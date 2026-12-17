@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useHydrated, useNavigate } from "@tanstack/react-router";
 import type { ConfirmationResult, User } from "firebase/auth";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { accountQuery, apiError, usePhoneUser } from "@/services/accounts";
@@ -80,7 +80,7 @@ export function PhoneLogin({
       setCodeFilled(Boolean(testCode));
       setConfirmation(next);
     } catch (failure) {
-      setError(signInError(failure, "We couldn’t send a code. Check your number and try again."));
+      setError(signInError(failure, "We couldn’t send a code. You can sign in with Google."));
     } finally {
       request.current?.cancel();
       request.current = undefined;
@@ -126,6 +126,97 @@ export function PhoneLogin({
         </Button>
       ) : (
         <>
+          <div>
+            {isPhoneEmulated && (
+              <p className="auth-note mb-4">Local Firebase testing. No SMS is sent.</p>
+            )}
+            {confirmation ? (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void verifyCode();
+                }}
+              >
+                <label htmlFor="live-otp">Verification code</label>
+                <input
+                  id="live-otp"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  required
+                />
+                {codeFilled && (
+                  <p className="subtitle mt-2 text-xs" role="status">
+                    The local test code is filled in. Select Verify code to sign in.
+                  </p>
+                )}
+                {localCodePage && (
+                  <p className="subtitle mt-2 text-xs">
+                    <a
+                      className="text-primary underline"
+                      href={localCodePage}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open the local test code page
+                    </a>
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full mt-4"
+                  disabled={busy || !/^\d{6}$/.test(code)}
+                >
+                  Verify code <ArrowRight />
+                </Button>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="w-full"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirmation(undefined);
+                    setCode("");
+                    setCodeFilled(false);
+                    setError("");
+                  }}
+                >
+                  Use another number or request a new code
+                </Button>
+              </form>
+            ) : (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void sendCode();
+                }}
+              >
+                <label htmlFor="live-mobile">Mobile number</label>
+                <div className="flex gap-2">
+                  <span className="phone-prefix">+91</span>
+                  <input
+                    id="live-mobile"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    autoComplete="tel-national"
+                    value={mobile}
+                    onChange={(event) => setMobile(event.target.value)}
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full mt-4" disabled={busy || !hydrated}>
+                  Send verification code <ArrowRight />
+                </Button>
+              </form>
+            )}
+            <div ref={container} />
+          </div>
+          <span className="auth-divider" aria-hidden="true">
+            or
+          </span>
           <Button
             type="button"
             className="google-auth-button"
@@ -136,99 +227,6 @@ export function PhoneLogin({
           >
             <GoogleSignInLabel />
           </Button>
-          <details className="auth-mobile">
-            <summary>
-              Use mobile number <ChevronDown aria-hidden="true" size={16} />
-            </summary>
-            <div className="auth-mobile-form">
-              {isPhoneEmulated && (
-                <p className="auth-note mb-4">Local Firebase testing. No SMS is sent.</p>
-              )}
-              {confirmation ? (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void verifyCode();
-                  }}
-                >
-                  <label htmlFor="live-otp">Verification code</label>
-                  <input
-                    id="live-otp"
-                    value={code}
-                    onChange={(event) => setCode(event.target.value)}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    required
-                  />
-                  {codeFilled && (
-                    <p className="subtitle mt-2 text-xs" role="status">
-                      The local test code is filled in. Select Verify code to sign in.
-                    </p>
-                  )}
-                  {localCodePage && (
-                    <p className="subtitle mt-2 text-xs">
-                      <a
-                        className="text-primary underline"
-                        href={localCodePage}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Open the local test code page
-                      </a>
-                    </p>
-                  )}
-                  <Button
-                    type="submit"
-                    className="w-full mt-4"
-                    disabled={busy || !/^\d{6}$/.test(code)}
-                  >
-                    Verify code <ArrowRight />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="w-full"
-                    disabled={busy}
-                    onClick={() => {
-                      setConfirmation(undefined);
-                      setCode("");
-                      setCodeFilled(false);
-                      setError("");
-                    }}
-                  >
-                    Use another number or request a new code
-                  </Button>
-                </form>
-              ) : (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void sendCode();
-                  }}
-                >
-                  <label htmlFor="live-mobile">Mobile number</label>
-                  <div className="flex gap-2">
-                    <span className="phone-prefix">+91</span>
-                    <input
-                      id="live-mobile"
-                      type="tel"
-                      inputMode="numeric"
-                      maxLength={10}
-                      autoComplete="tel-national"
-                      value={mobile}
-                      onChange={(event) => setMobile(event.target.value)}
-                      required
-                    />
-                  </div>
-                  <Button type="submit" className="w-full mt-4" disabled={busy || !hydrated}>
-                    Send verification code <ArrowRight />
-                  </Button>
-                </form>
-              )}
-              <div ref={container} />
-            </div>
-          </details>
         </>
       )}
       {error && (
