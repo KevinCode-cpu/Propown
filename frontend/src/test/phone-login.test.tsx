@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { expect, it, vi } from "vitest";
 import { PhoneLogin } from "@/features/phone-login";
+import { SignInOnly } from "@/features/sign-in-only";
 
 const { navigate, googleSignIn } = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -39,4 +40,22 @@ it("shows the empty phone form first and completes Google sign-in through Fireba
   fireEvent.click(google);
   expect(googleSignIn).toHaveBeenCalledOnce();
   await waitFor(() => expect(navigate).toHaveBeenCalledWith({ href: "/saved", replace: true }));
+});
+
+it("offers Google sign-in on the standalone page without an SMS form or external link", async () => {
+  navigate.mockClear();
+  googleSignIn.mockClear();
+  render(<SignInOnly />);
+
+  const mobile = screen.getByRole("textbox", { name: "Mobile number" });
+  const google = screen.getByRole("button", { name: "Continue with Google" });
+  expect(mobile).toBeDisabled();
+  expect(mobile).toHaveValue("");
+  expect(mobile.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+
+  fireEvent.click(google);
+  await waitFor(() => expect(google).toBeEnabled());
+  expect(googleSignIn).toHaveBeenCalledOnce();
+  expect(navigate).not.toHaveBeenCalled();
 });

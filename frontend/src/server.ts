@@ -3,32 +3,6 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
-function retiredSite() {
-  return new Response(
-    `<!doctype html>
-<html lang="en">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>ProPown has moved</title>
-  <style>
-    body { margin: 0; padding: 12vh 24px; background: #f5f7f2; color: #18241c; font: 16px/1.5 system-ui, sans-serif; }
-    main { max-width: 28rem; margin: auto; padding: 24px; border: 1px solid #dce2d9; border-radius: 12px; background: white; }
-    h1 { font-size: 1.75rem; margin: 0 0 12px; }
-    a { color: #205234; font-weight: 650; }
-  </style>
-  <main>
-    <h1>ProPown has moved</h1>
-    <a href="https://propown.onrender.com/">Open the live marketplace</a>
-  </main>
-</html>`,
-    {
-      status: 410,
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-    },
-  );
-}
-
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
@@ -75,8 +49,6 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    if (import.meta.env["VITE_HOSTED_DEMO"] === "true") return retiredSite();
-
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

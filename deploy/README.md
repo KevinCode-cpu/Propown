@@ -28,7 +28,7 @@ Import the same GitHub repository in Vercel and set the project root to `fronten
 
 Use a [Vercel plan that allows commercial use](https://vercel.com/legal/terms#4-hobby-plan) for the commission-collecting marketplace.
 
-The former Vercel demo uses `VITE_HOSTED_DEMO=true` to serve a notice pointing to the live site. Remove that value when configuring a commercial Vercel deployment.
+For the standalone sign-in deployment, set `VITE_SIGN_IN_ONLY=true` and supply the four public `VITE_FIREBASE_*` web app settings. Add the exact deployment hostname in Firebase Authentication's **Authorized domains**. The sign-in page does not require an API URL. Remove the legacy `VITE_HOSTED_DEMO` setting when switching to the new variable.
 
 Set `VITE_API_BASE_URL=https://propown.onrender.com/api/v1`, `VITE_USE_MOCK_API=false`, and the four public `VITE_FIREBASE_*` web app settings in Vercel's Production environment. The API URL also supplies the WebSocket host for chat. Keep the Firebase Admin credential, database connection string, and payment secrets on Render.
 
