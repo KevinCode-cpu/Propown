@@ -14,9 +14,7 @@ The [hosted ProPown demo](https://propown-0.vercel.app/) uses sample data stored
 
 Set `VITE_USE_MOCK_API=true` in the Vite development environment to opt in. Demonstration mode simulates authentication, negotiation, payments and support. It stores fictional data under `propown-demo-v1` in this browser. Clear that browser-storage key to reset the demonstration.
 
-Sign in with **Demo Buyer** or **Demo Seller** on `/login`. These represent two separate fictional people. Each individual account can buy and sell; Buying/Selling dashboard tabs do not create separate registrations. The top-right account menu switches between the two demonstration participants.
-
-The optional demo phone flow uses number `9999999999` and code `123456`, explicitly without SMS verification.
+Select **Try the demo** on `/login` to start as **Demo Buyer**. Use the top-right account menu to switch to **Demo Seller**. Each fictional account can buy and sell.
 
 ### Connected journey
 

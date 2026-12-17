@@ -1,19 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { LoginPage, authSearch } from "@/features/auth";
-import { pageHead } from "@/lib/metadata";
-import { isDemoMode } from "@/services/mode";
+import { authSearch } from "@/lib/auth-search";
+
 export const Route = createFileRoute("/verify-otp")({
-  beforeLoad: () => {
-    if (!isDemoMode) throw redirect({ to: "/login" });
-  },
   validateSearch: authSearch,
-  head: () =>
-    pageHead(
-      "Verify Demo OTP",
-      "Verify a clearly labeled demonstration code. No real SMS verification occurs.",
-    ),
-  component: Page,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: "/login", search, replace: true });
+  },
 });
-function Page() {
-  return <LoginPage {...Route.useSearch()} otpMode />;
-}

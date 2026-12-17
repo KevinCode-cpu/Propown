@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { authSearch } from "@/features/auth";
+import { authSearch } from "@/lib/auth-search";
 import { ProfilePage } from "@/features/profile";
 import { pageHead } from "@/lib/metadata";
 export const Route = createFileRoute("/_authenticated/complete-profile")({
