@@ -14,32 +14,38 @@ import {
 } from "firebase/auth";
 import { isDemoMode } from "./mode";
 
-const config = {
+export const firebaseWebConfig = {
   apiKey: import.meta.env["VITE_FIREBASE_API_KEY"],
   authDomain: import.meta.env["VITE_FIREBASE_AUTH_DOMAIN"],
   projectId: import.meta.env["VITE_FIREBASE_PROJECT_ID"],
   appId: import.meta.env["VITE_FIREBASE_APP_ID"],
 };
+export const firebaseWebConfigured = Boolean(
+  firebaseWebConfig.apiKey &&
+  firebaseWebConfig.authDomain &&
+  firebaseWebConfig.projectId &&
+  firebaseWebConfig.appId,
+);
 const emulator = import.meta.env.DEV
   ? import.meta.env["VITE_FIREBASE_AUTH_EMULATOR_URL"]
   : undefined;
 export const phoneAuthConfigured =
   !isDemoMode &&
-  Boolean(config.apiKey && config.authDomain && config.projectId && config.appId) &&
+  firebaseWebConfigured &&
   (!emulator || /^http:\/\/(127\.0\.0\.1|localhost):\d{1,5}\/?$/.test(emulator));
 export const isPhoneEmulated = phoneAuthConfigured && Boolean(emulator);
 
 export function localVerificationCodesUrl(): URL | undefined {
   if (
     !isPhoneEmulated ||
-    !config.projectId?.startsWith("demo-") ||
+    !firebaseWebConfig.projectId?.startsWith("demo-") ||
     typeof window === "undefined" ||
     !["127.0.0.1", "localhost"].includes(window.location.hostname)
   ) {
     return undefined;
   }
   return new URL(
-    `/emulator/v1/projects/${encodeURIComponent(config.projectId)}/verificationCodes`,
+    `/emulator/v1/projects/${encodeURIComponent(firebaseWebConfig.projectId)}/verificationCodes`,
     emulator,
   );
 }
@@ -63,15 +69,14 @@ let auth: Auth | undefined;
 export function phoneAuth() {
   if (typeof window === "undefined" || !phoneAuthConfigured) return null;
   if (!auth) {
-    auth = getAuth(initializeApp(config, "propown"));
+    auth = getAuth(initializeApp(firebaseWebConfig, "propown"));
     if (emulator) connectAuthEmulator(auth, emulator);
     auth.useDeviceLanguage();
   }
   return auth;
 }
 
-export async function signInWithGoogle(user?: User): Promise<User> {
-  const auth = phoneAuth();
+export async function signInWithGoogle(user?: User, auth = phoneAuth()): Promise<User> {
   if (!auth) throw new Error("Firebase sign-in is unavailable.");
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
